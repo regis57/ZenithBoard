@@ -7,6 +7,7 @@
 
 ## Not released yet
 
+- **Sharing to X (Twitter): not planned** (asked by the owner on 29 November 2026, and set *Not planned* by him the same day once X's terms were read). X's API is pay per use with no free tier ($0.015 a post, $0.20 with a link, credits bought with a card), and no one could test it on a real account. The reasons are in the [Roadmap](docs/wiki/Roadmap.md#not-planned-and-why). Docs only, nothing changes on the Pi.
 - **Eight CodeQL findings closed, no change of behaviour.** A number that is not a number is now tested with `math.isfinite` (the receiver alert's reading of `stats.csv`, the heading of a post) rather than by comparing it with itself; two files opened by the units table's test are closed after reading; a second `import json` in a Telegram test is gone; the two services pass `save_state` itself to the stop handler rather than a lambda around it.
 
 ## 1.2.1 — 15 November 2026
