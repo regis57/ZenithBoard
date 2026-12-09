@@ -27,7 +27,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "1.2.2"
+VERSION = "1.2.3"
 CONFIG_FILE = os.environ.get("ZENITHBOARD_CONFIG", "/etc/zenithboard/config.env")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -1306,6 +1306,23 @@ def checked_route(flight, lat, lon, track, gs, route_lookup, route_fallback):
     return checked, waiting, why
 
 
+# 1.2.3: no helicopter flies this high or this fast. The AS350 holds the altitude record (29,000 ft over Everest, a
+# stunt) and cruises near 25,000 ft at the very best; the fastest helicopters in service cruise under 170 kt, and a
+# tailwind does not add 80 kt at the heights they fly. Past either figure the database's type is the wrong airframe.
+# Tilt-rotors (V-22, V-280, AW609) cruise near 270 kt and are not judged by it.
+HELI_MAX_ALT_FT = 25000
+HELI_MAX_GS_KT = 250
+
+
+def beyond_helicopter(kind, alt, gs):
+    """True when the database says helicopter but the aircraft flies higher or faster than any helicopter does."""
+    if kind.get("shape") != "heli" or kind.get("variant") == "tilt":
+        return False
+    high = isinstance(alt, (int, float)) and not isinstance(alt, bool) and math.isfinite(alt) and alt > HELI_MAX_ALT_FT
+    fast = isinstance(gs, (int, float)) and not isinstance(gs, bool) and math.isfinite(gs) and gs > HELI_MAX_GS_KT
+    return high or fast
+
+
 def build_planes(data, lat, lon, radius_km, airlines=None, photo_lookup=None, demo=False, types=None, route_lookup=None,
                  aircraft_lookup=None, route_fallback=None, only_hex=None, local_db=None, airline_lookup=None):
     """Return (planes_in_radius_sorted_by_distance, total_with_position). only_hex: that aircraft alone, so asking
@@ -1364,6 +1381,16 @@ def build_planes(data, lat, lon, radius_km, airlines=None, photo_lookup=None, de
             elif getattr(aircraft_lookup, "pending", None) and aircraft_lookup.pending(ac.get("hex")):
                 pending.append("model")
         kind = describe_type(dict(ac, t=code) if code != ac.get("t") else ac, types)
+        doubt = None
+        if not demo and beyond_helicopter(kind, alt, ac.get("gs")):
+            # 1.2.3: the database's airframe is not the one flying. Seen on the owner's Bluesky, 9 December 2026:
+            # easyJet Europe's EJU5435 at 36,000 ft and 355 kt posted as "Helicopter", OE-XPE, AS-350, because the
+            # address it transmitted was filed under an Austrian helicopter. The registration, the model and the
+            # photo all come from that one entry, so all three go; the shape falls back on what the transponder
+            # itself says (its emitter category), as for an aircraft no database knows.
+            doubt = " ".join(x for x in (reg, code) if x)
+            reg, code, found, photo, credit, link = None, None, None, None, None, None
+            kind = describe_type(dict(ac, t=""), types)
         if not kind["type_name"] and found and found.get("type"):
             kind["type_name"] = " ".join(x for x in (found.get("manufacturer"), found.get("type")) if x)
         planes.append({
@@ -1390,6 +1417,7 @@ def build_planes(data, lat, lon, radius_km, airlines=None, photo_lookup=None, de
             "photo_link": link,
             "route": route,
             "route_why": route_why,                          # 0.99.3: why there is no route, for the social log
+            "type_doubt": doubt,                             # 1.2.3: the registration and model set aside, for the logs
             "pending": pending,
         })
     planes.sort(key=lambda p: p["distance_km"])

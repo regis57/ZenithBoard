@@ -626,6 +626,48 @@ class OnlyHexTest(unittest.TestCase):
         self.assertEqual(total, 2)
 
 
+class HelicopterEnvelopeTest(unittest.TestCase):
+    """1.2.3: EJU5435 at 36,000 ft and 355 kt was posted as a helicopter, OE-XPE, AS-350 (the owner's Bluesky,
+    9 December 2026): the database's airframe for that address was not the one flying."""
+
+    def _plane(self, **ac):
+        base = {"hex": "440abc", "flight": "EJU5435 ", "lat": 49.2, "lon": 6.2, "seen_pos": 1, "track": 170,
+                "r": "OE-XPE", "t": "AS50", "category": "A3"}
+        base.update(ac)
+        photo = lambda h: {"url": "https://cdn.example/p.jpg", "photographer": "X", "link": "https://example/p"}
+        return server.build_planes({"aircraft": [base]}, 49.25, 6.2, 50, {}, photo)[0][0]
+
+    def test_a_jet_filed_as_a_helicopter_loses_the_wrong_airframe(self):
+        p = self._plane(alt_baro=36000, gs=355)
+        self.assertEqual(p["shape"], "narrow")             # from the transponder's own category, A3
+        self.assertIsNone(p["registration"])
+        self.assertIsNone(p["type"])
+        self.assertFalse(p["type_name"])
+        self.assertIsNone(p["photo"])
+        self.assertEqual(p["type_doubt"], "OE-XPE AS50")
+
+    def test_speed_alone_is_enough(self):
+        self.assertEqual(self._plane(alt_baro=9000, gs=300)["shape"], "narrow")
+
+    def test_a_real_helicopter_stays_one(self):
+        p = self._plane(alt_baro=1500, gs=110, category="A7")
+        self.assertEqual((p["shape"], p["registration"], p["type"]), ("heli", "OE-XPE", "AS50"))
+        self.assertIsNone(p["type_doubt"])
+        self.assertTrue(p["photo"])
+        self.assertEqual(self._plane(alt_baro="ground", gs=None)["shape"], "heli")
+
+    def test_a_tilt_rotor_is_not_judged_by_it(self):
+        p = self._plane(alt_baro=24000, gs=270, t="V22", r="168000", category="A3")
+        self.assertEqual((p["shape"], p["variant"]), ("heli", "tilt"))
+
+    def test_the_envelope(self):
+        heli = {"shape": "heli", "variant": None}
+        self.assertTrue(server.beyond_helicopter(heli, 36000, 355))
+        self.assertFalse(server.beyond_helicopter(heli, 25000, 250))
+        self.assertFalse(server.beyond_helicopter(heli, None, float("nan")))
+        self.assertFalse(server.beyond_helicopter({"shape": "narrow"}, 36000, 450))
+
+
 class RouteTests(unittest.TestCase):
     def test_a_callsign_s_other_leg_is_not_this_flight(self):
         # 0.99.2, the owner's post of 28 October 2026: CCA897 (Beijing → Madrid → São Paulo) over the Moselle, heading

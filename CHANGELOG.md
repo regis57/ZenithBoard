@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3 — 9 December 2026
+
+- **A jet is no longer posted as a helicopter.** Seen on the owner's Bluesky on 9 December: *Helicopter: Look up, Trémery! easyJet Europe #EJU5435 is passing 36,000 ft*, tagged #OE-XPE #helicopter, the board saying AS-350 at 355 kt. The aircraft database (looked up by the address the transponder sends) had that address filed under OE-XPE, an Austrian AS350, and the registration, the model, the silhouette, the photo and the post's reason all came from that one entry. No helicopter flies above 25,000 ft or faster than 250 kt: past either, the wall and both posting services now set the entry aside, show the aircraft without registration or model, and draw it from the category the transponder itself sends (an A320 says *large*: a single-aisle jet). Tilt-rotors (V-22, V-280, AW609) are not judged by it. The Bluesky log says *database said OE-XPE AS50: set aside* when it happens. Not seen on the Pi yet. Update: `cd ~/ZenithBoard && sudo zenithboard update quick`.
+
 ## 1.2.2 — 19 November 2026
 
 - **An aircraft back over the antenna waits for its route again.** The Bluesky and Telegram services wait up to two minutes for a route or a model still being looked up. That wait was timed per airframe from the first time it was ever seen waiting, and never reset: an aircraft seen once, on an earlier flight, went out at once the next time. In the owner's log of 17 to 19 November, six posts of thirty without a route were this (ABR4VA, TJD801, BAW709, SWR5MP, RYR3WB, TAY8SL: *still on its way, 1 lookups queued*); SWR5MP would have had London → Zurich from hexdb. The wait is now kept per airframe and callsign, and starts again after five minutes without being seen waiting.
