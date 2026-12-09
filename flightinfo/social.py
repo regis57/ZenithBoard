@@ -1788,6 +1788,8 @@ def cmd_run():
                 ok = not str(results.get("bluesky", "FAILED")).startswith("FAILED")
                 # 0.99.3: a post without a route says why (RYR73JA, 29 October 2026, left no trace of it)
                 no_route = "" if p.get("route") or not p.get("route_why") else " (no route: %s)" % p["route_why"]
+                # 1.2.3: a registration and model set aside because no helicopter flies that high or fast (EJU5435)
+                no_route += " (database said %s: set aside)" % p["type_doubt"] if p.get("type_doubt") else ""
                 print("social: %s %s (%s)%s: %s" % ("posted" if ok else "could not post", p.get("flight") or p.get("hex"), why,
                                                     no_route, json.dumps(results)), flush=True)
                 if ok:

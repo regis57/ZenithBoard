@@ -387,7 +387,7 @@ ZenithBoard has **no airline logos** (they are trademarks). It draws the **shape
 
 Military aircraft are drawn in grey and labelled `MILITARY` when they have no airline.
 
-**How the type is found:** every aircraft broadcasts its ICAO type code (`A388`, `C172`, `F16`...). ZenithBoard has a built-in table of those codes covering airliners, business and light aircraft, helicopters and military types. For a code it does not know, it uses the aircraft's ADS-B category, and, if you have the data refresh below, the engine description from the downloaded list.
+**How the type is found:** every aircraft broadcasts its ICAO type code (`A388`, `C172`, `F16`...). ZenithBoard has a built-in table of those codes covering airliners, business and light aircraft, helicopters and military types. For a code it does not know, it uses the aircraft's ADS-B category, and, if you have the data refresh below, the engine description from the downloaded list. The code and the registration come from an aircraft database, looked up by the address the transponder sends; when that database says *helicopter* for an aircraft flying above 25,000 ft or faster than 250 kt, the entry is the wrong airframe (1.2.3), and its registration, model and photo are left out rather than shown wrong. Tilt-rotors are not judged by it.
 
 ### Aircraft model list: monthly refresh (optional)
 

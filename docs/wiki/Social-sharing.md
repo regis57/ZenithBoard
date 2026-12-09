@@ -409,7 +409,7 @@ Measured with the real code, GeoNames' real files and EOX's real tiles, on 20 Oc
 |---|---|
 | `rare` | of a type that at most two *other* aircraft have flown in the last thirty days. Counted per aircraft, not per look |
 | `military` | military, by the decoder's database flag or by its type |
-| `helicopter` | a helicopter |
+| `helicopter` | a helicopter. Not one the database calls a helicopter while it flies above 25,000 ft or faster than 250 kt (1.2.3, after easyJet Europe's EJU5435 was posted as *OE-XPE, AS-350* at 36,000 ft): that entry is the wrong airframe, and the aircraft is posted, if at all, without its registration and model; the log line says *database said … set aside* |
 | `heavy` | an A380, 747, Beluga, Antonov 124/225, C-5, C-17, A400M, or any four-engined airliner |
 | `farthest` | a new range record: farther than anything in the last thirty days, and over 50 km. Looked for in the whole sky, not only inside the sharing radius |
 | `all` | everything that flies over, the special aircraft included: ticking `all` is ticking every line. When several are there at once, the special one goes first, then the others. (Called `any` before 0.19.1; the old word still works) |
