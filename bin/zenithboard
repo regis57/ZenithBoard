@@ -90,6 +90,7 @@ ZenithBoard $ZB_VERSION - ADSB Flight Info
   zenithboard stats on|off|status       collect a sample every 15 minutes (off by default; the page is /stats)
   zenithboard stats csv|clear           the raw samples / empty them
   zenithboard stats gaps                callsigns shown without an airline, types drawn with the generic silhouette (30 days)
+  zenithboard stats watchlist [CATEGORY]  how many aircraft of plane-alert-db's watch list were heard, by category (30 days)
   zenithboard graphs on|off|status      graphs1090: years of the decoder's graphs on port 8542 (off by default)
   zenithboard graphs look zenithboard|original   graphs1090's page and graphs in ZenithBoard's look, or its own (default)
   zenithboard tailscale on|off|status   reach the wall from anywhere through your own Tailscale network, no port opened (off by default)
@@ -389,8 +390,9 @@ case "${1:-}" in
       status) stats_status ;;
       csv)    stats_csv ;;
       gaps)   stats_gaps ;;
+      watchlist) stats_watchlist "${3:-}" ;;
       clear)  root_or_die; stats_clear ;;
-      *) die "Usage: zenithboard stats [on|off|status|csv|gaps|clear]" ;;
+      *) die "Usage: zenithboard stats [on|off|status|csv|gaps|watchlist|clear]" ;;
     esac ;;
   graphs|graphs1090)
     case "${2:-status}" in

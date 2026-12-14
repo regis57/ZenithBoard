@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 — 14 December 2026
+
+- **`zenithboard stats watchlist`: lot 3, measured first.** How many aircraft of [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db)'s watch list (17,659 aircraft, ODbL 1.0) this antenna heard over the days the statistics keep, anywhere in range: the distinct aircraft and how many on a day, by group (military, government, police, civil) and by category, each with the days at least one was heard. `zenithboard stats watchlist "Other Air Forces"` lists that category's aircraft (registration, operator, type, days heard, the last one). It reads the day files already kept (every address heard, thirty days), so it answers at once, from the days already on the Pi; nothing new is collected, nothing is posted or sent. The list is downloaded from GitHub into the user's cache and kept a week. Needs statistics on. What the owner chooses the categories of lot 3's rule from. Update: `cd ~/ZenithBoard && sudo zenithboard update quick`, then `zenithboard stats watchlist`.
+
 ## 1.3.0 — 14 December 2026
 
 The small lot the owner put before lot 3 the same day (*petit lot à part*). **Off by default**: a Pi that touches nothing changes nothing.
