@@ -246,4 +246,29 @@ check "summary-when --facts: the three summaries, last and next, as KEY=value" '
 check "template-tags: the tags, the [part] and |cap"   'python3 "$SOCIAL_PY" template-tags > "$t/tags" && grep -q "{airline}" "$t/tags" && grep -q "\[ ... \]" "$t/tags" && grep -q "{tag|cap}" "$t/tags"'
 check "week-test with no statistics says so"       'ZENITHBOARD_STATS_DIR="$t/nostats" python3 "$SOCIAL_PY" week-test | grep -q "Nothing to sum up"'
 check "check with no account says so"              'rm -f "$SOCIAL_SECRETS"; python3 "$SOCIAL_PY" check | grep -q "No account configured"'
+# ---- lot 3 (1.4): the watch list, by command; off by default, `off` puts back what `on` found
+cat > "$t/pad.csv" <<'L'
+$ICAO,$Registration,$Operator,$Type,$ICAO Type,#CMPG,$Tag 1,$#Tag 2,$#Tag 3,Category,$#Link
+4b7f4c,T-785,Swiss Air Force,Dassault Falcon 900EX,F900,Mil,VIP,,,Other Air Forces,https://x
+4241aa,VP-BXX,Oleg Someone,Boeing 767,B763,Civ,Oligarch,,,Oligarch,https://x
+L
+export ZB_WATCHLIST_SRC="$t/pad.csv" ZB_WATCHLIST_OUT="$t/data/watchlist.tsv"
+root_or_die() { :; }
+check "watchlist: off by default, and said so"           '[ "$(watchlist_state)" = off ] && watchlist_status | grep -q "not on this Pi"'
+out=$(watchlist_cmd on)
+check "watchlist on: the list built, the setting on, the groups said" '[ "$(cfg_get WATCHLIST)" = 1 ] && [ -s "$ZB_WATCHLIST_OUT" ] && printf "%s" "$out" | grep -q "Watch list ON: 2 aircraft" && printf "%s" "$out" | grep -q "Bluesky (public posts): state, rescue, remarkable"'
+check "watchlist on: only the reduced copy is kept, with no name, 0640" '[ "$(stat -c %a "$ZB_WATCHLIST_OUT")" = 640 ] && [ ! -e "$t/data/plane-alert-db.csv" ] && [ ! -e "$t/data/plane-alert-db.csv.tmp" ] && ! grep -q "Oleg\|Oligarch" "$ZB_WATCHLIST_OUT"'
+check "watchlist status: the count by group"                          'watchlist_cmd status | grep -q "state=1, rescue=0, remarkable=0, company=0, private=1"'
+check "watchlist groups: a word not known is refused, nothing changed" '! watchlist_cmd groups bluesky state,oligarchs 2>/dev/null && [ "$(cfg_get WATCHLIST_BLUESKY state,rescue,remarkable)" = "state,rescue,remarkable" ]'
+check "watchlist groups: Bluesky with private owners warns"           'watchlist_cmd groups bluesky state,private 2>&1 | grep -q "tell anyone where those jets are" && [ "$(cfg_get WATCHLIST_BLUESKY)" = "state,private" ]'
+check "watchlist groups: none"                                         'watchlist_cmd groups telegram none >/dev/null && [ "$(cfg_get WATCHLIST_TELEGRAM)" = none ]'
+cfg_set WATCHLIST_BLUESKY state,rescue,remarkable; cfg_set WATCHLIST_TELEGRAM state,rescue,remarkable,company,private
+cp "$ZB_WATCHLIST_OUT" "$t/kept.tsv"; printf '<html>no</html>\n' > "$t/bad.csv"
+check "watchlist update: a page that is not the list keeps the copy"  '! ZB_WATCHLIST_SRC="$t/bad.csv" watchlist_cmd update 2>/dev/null && cmp -s "$ZB_WATCHLIST_OUT" "$t/kept.tsv"'
+out=$(watchlist_cmd off)
+check "watchlist off: the setting off and the list gone"              '[ "$(cfg_get WATCHLIST)" = 0 ] && [ ! -e "$ZB_WATCHLIST_OUT" ] && printf "%s" "$out" | grep -q "Watch list OFF"'
+check "watchlist update when off: says so"                            '! watchlist_cmd update >/dev/null'
+check "watchlist refresh at an update: nothing when off"              'watchlist_refresh && [ ! -e "$ZB_WATCHLIST_OUT" ]'
+check "watchlist: the command, the menu entry, the update step"       'grep -q "^  watchlist)$" bin/zenithboard && grep -q "watch \"3  Watch list of remarkable aircraft" lib/social.sh && grep -q "^  watchlist_refresh" lib/update.sh'
+unset ZB_WATCHLIST_SRC ZB_WATCHLIST_OUT
 exit $fail

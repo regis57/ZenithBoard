@@ -63,7 +63,9 @@ DEFAULTS = {
     "TELEGRAM_LANG": "",              # empty: the posts' language (SOCIAL_LANG), English until that is set
     "TELEGRAM_UNITS": "",             # empty: the posts' units, else the wall's
     "TELEGRAM_HEALTH": "0",           # 1.2: a message when the receiver stops hearing as it did (three measured rules)
-    "TELEGRAM_CLOSEST": "0",          # 1.1: the closest the aircraft came to the antenna, added to its crossing message
+    "TELEGRAM_CLOSEST": "0",
+    "WATCHLIST_TELEGRAM": social.watchlist.TELEGRAM_DEFAULT,   # 1.4: every group of the watch list, private owners too
+                                                              # (the owner's own chat, 14 December 2026); never a name          # 1.1: the closest the aircraft came to the antenna, added to its crossing message
 }
 RULES = ("military", "helicopter", "heavy")   # rare and farthest need the Bluesky service's thirty days of history
 
@@ -155,7 +157,8 @@ def view(c):
 
 def rules_of(c):
     want = {r.strip().lower() for r in str(c.get("TELEGRAM_RULES", "all")).split(",") if r.strip()}
-    return set(RULES) | {"all"} if "all" in want or not want else {r for r in want if r in RULES}
+    mine = set(RULES) | {"all"} if "all" in want or not want else {r for r in want if r in RULES}
+    return mine | social.watch_rule(c, "WATCHLIST_TELEGRAM", social.watchlist.TELEGRAM_DEFAULT)   # 1.4
 
 
 def scrub(text, sec=None):

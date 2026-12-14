@@ -59,6 +59,7 @@ import server  # noqa: E402  (config, aircraft.json path, user agent)
 import post_lang  # noqa: E402  (0.51.0: the posts' language)
 import units as units_table  # noqa: E402  (the one table of units, lot 0 after 1.0)
 import saved_state  # noqa: E402  (the state kept on the card, written when it has changed; lot 0 after 1.0)
+import watchlist  # noqa: E402  (lot 3, 1.4: remarkable aircraft from plane-alert-db's watch list)
 
 N_ = post_lang.N_                # marks a sentence of the posts where it is defined (tools/i18n.py finds it)
 
@@ -93,6 +94,8 @@ DEFAULTS = {
     "SOCIAL_WEEKLY_PARTS": "1,2,3,4",  # business jets, 3 military, 4 general aviation)
     "SOCIAL_DAILY": "0", "SOCIAL_DAILY_AT": "21:00", "SOCIAL_DAILY_PARTS": "1",               # the last 24 hours
     "SOCIAL_MONTHLY": "0", "SOCIAL_MONTHLY_AT": "1 09:00", "SOCIAL_MONTHLY_PARTS": "1,2,3,4",  # the last 30 days
+    "WATCHLIST": "0",                # 1.4: remarkable aircraft from plane-alert-db (zenithboard watchlist on), both services
+    "WATCHLIST_BLUESKY": watchlist.BLUESKY_DEFAULT,   # which of its groups may be posted: the owner's choice, 14 December 2026
     "SOCIAL_PHOTOLINK": "0",         # 1: a last line linking to the aircraft's Planespotters photo page (0.25.0)          # the map of the dotmap and flap looks: normal | night | satellite | terrain | none
 }
 STYLES = ("dotmap", "flap")
@@ -142,14 +145,35 @@ def account():
         return {}
 
 
+# Lot 3 (1.4): the watch list. One table per service, its groups set by that service's own setting (WATCHLIST_BLUESKY
+# here; the other service that imports this module, in its own process, passes its own key).
+WATCHLIST_FILE = os.environ.get("ZENITHBOARD_WATCHLIST") or "/var/lib/zenithboard/watchlist.tsv"
+WATCH = watchlist.Table(WATCHLIST_FILE)
+WATCH_GROUPS = set()
+
+
+def watch_rule(c, key="WATCHLIST_BLUESKY", default=watchlist.BLUESKY_DEFAULT):
+    """{"watchlist"} when the watch list is on, and the groups this service may speak of set for interest(); else
+    nothing. Read with the rest of the settings, so a change of groups holds from the next look."""
+    global WATCH_GROUPS
+    on = server.cfg_bool(c, "WATCHLIST", "0")
+    WATCH_GROUPS = watchlist.groups_of(c.get(key), default) if on else set()
+    return {"watchlist"} if on and WATCH_GROUPS else set()
+
+
+def watch_of(p):
+    """The watch list's entry for that aircraft, when its group is one this service speaks of; else None."""
+    return WATCH.get(p.get("hex"), WATCH_GROUPS) if WATCH_GROUPS else None
+
+
 def rules_of(c):
     """The rules chosen. "all" (or "any", its name before 0.19.1) means everything that flies over, the special
     aircraft included: so it brings every other rule with it, and a military aircraft under "all" is posted as
     military, ahead of an airliner, not as "anything"."""
     want = {r.strip().lower() for r in str(c.get("SOCIAL_RULES", "")).split(",") if r.strip()}
     if want & {"all", "any"}:
-        return set(RULES_ALL)
-    return {r for r in want if r in RULES_ALL}
+        return set(RULES_ALL) | watch_rule(c)
+    return {r for r in want if r in RULES_ALL} | watch_rule(c)
 
 
 def bluesky_ready(sec):
@@ -545,6 +569,8 @@ def interest(p, rules, state, now=None):
     """-> (score, reason) for one aircraft under the owner's rules; score 0 = not worth a post."""
     reasons = []
     code = str(p.get("type") or "").upper()
+    if "watchlist" in rules and watch_of(p):
+        reasons.append(("watchlist", 6))          # 1.4: said first, with who flies it, ahead of "military traffic"
     if "military" in rules and p.get("military"):
         reasons.append(("military", 5))
     if "helicopter" in rules and p.get("shape") == "heli":
@@ -794,6 +820,32 @@ def photo_line(p, c):
 SENTENCES = ("factual", "story", "board", "spotter", "lookup")
 OPENINGS = {"rare": N_("Rare visitor: {post}"), "military": N_("Military traffic: {post}"), "heavy": N_("Heavy overhead: {post}"),
             "helicopter": N_("Helicopter: {post}"), "farthest": N_("New 30-day range record: {post}")}
+# 1.4: the watch list's words. Never the list's category or tags; at most who flies it, and for the transport of a
+# state's or a company's leaders, "possibly carrying its leaders" (the owner, 14 December 2026). Never a name: the
+# private owners' operators are not kept on the Pi at all.
+WATCH_OPENINGS = {"leaders": N_("State aircraft of {country}, possibly carrying its leaders: {post}"),
+                  "company": N_("Aircraft of {operator}, possibly carrying its leaders: {post}"),
+                  "operator": N_("Remarkable aircraft, {operator}: {post}"), "plain": N_("Remarkable aircraft: {post}")}
+WATCH_WHY = {"leaders": N_("A state aircraft of {country}, possibly carrying its leaders."),
+             "company": N_("An aircraft of {operator}, possibly carrying its leaders."),
+             "operator": N_("A remarkable aircraft: {operator}."), "plain": N_("A remarkable aircraft.")}
+
+
+def watch_kind(p, L):
+    """(which of the four phrasings, its values) for an aircraft on the watch list, or (None, {})."""
+    w = watch_of(p)
+    if not w:
+        return None, {}
+    cc = server.icao_country(p.get("hex", "")) if p.get("hex") else ""
+    country = L.country(cc, server.country_name(cc)) if cc else ""
+    op = w.get("operator") or ""
+    if w.get("leaders") and country:
+        return "leaders", {"country": country}
+    if w.get("group") == "company" and op:
+        return "company", {"operator": op}
+    if op and w.get("group") != "private":
+        return "operator", {"operator": op}
+    return "plain", {}
 STYLED_MAX = 220                 # a shaped text longer than this goes back to the factual one, which can be cut cleanly
 
 
@@ -905,6 +957,10 @@ def styled_text(shape, p, c, why=None, now=None, heading=""):
         return None
     if why in OPENINGS:
         text = L.t(OPENINGS[why], post=text)
+    elif why == "watchlist":                     # 1.4: as in the factual words
+        kind, values = watch_kind(p, L)
+        if kind:
+            text = L.t(WATCH_OPENINGS[kind], post=text, **values)
     return text if len(text) <= STYLED_MAX else None
 
 
@@ -979,6 +1035,10 @@ def _post_text(p, c, why=None, credit=None, photo=None, shape=None, heading=""):
     text = " · ".join(x for x in parts if x)          # starts with the flight itself: no icon in front of it
     if why in ("rare", "heavy"):                 # 0.29.0: the reason, said first (the others already say theirs)
         text = L.t(OPENINGS[why], post=text)
+    elif why == "watchlist":                     # 1.4: what it is and who flies it, said first
+        kind, values = watch_kind(p, L)
+        if kind:
+            text = L.t(WATCH_OPENINGS[kind], post=text, **values)
     shape = shape or sentence_for(c)
     placed = False
     if shape == "custom":                        # 0.51.0: any aircraft, the owner's words; the one drawn says where its tags go
@@ -1127,12 +1187,18 @@ def template_values(p, c, why, L, now=None):
         "from": a_words, "to": b_words, "from_code": a_code, "to_code": b_code,
         "altitude": metres(p.get("alt_ft"), units, L) or "", "speed": speed_words(p.get("gs_kt"), units, L),
         "climb": climb, "heading": heading, "arrow": ARROWS[way] if way is not None else "", "squawk": squawk if re.match(r"^[0-7]{4}$", squawk) else "",
-        "why": L.t(WHY_WORDS[why]) if why in WHY_WORDS else "", "area": area_words(c, L),
+        "why": watch_why(p, L) if why == "watchlist" else L.t(WHY_WORDS[why]) if why in WHY_WORDS else "", "area": area_words(c, L),
         "time": L.clock(time.localtime(now).tm_hour, time.localtime(now).tm_min), "date": L.day_month(datetime.date.fromtimestamp(now or time.time())),
         "photo": photo, "tracker": ("https://globe.adsbexchange.com/?icao=" + hexc) if re.match(r"^[0-9a-f]{6}$", hexc) else "",
         # 0.55.1: the registration's hashtag first, so a template that places {hashtags} carries it there
         "hashtags": " ".join(x for x in (reg_hashtag(p), post_hashtags(p, c)) if x),
     }
+
+
+def watch_why(p, L):
+    """The {why} of an aircraft on the watch list (1.4), in the posts' language."""
+    kind, values = watch_kind(p, L)
+    return L.t(WATCH_WHY[kind], **values) if kind else ""
 
 
 def fill_template(template, p, c, why, L, now=None):
