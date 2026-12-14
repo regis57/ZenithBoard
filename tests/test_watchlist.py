@@ -50,7 +50,6 @@ class WatchListTest(unittest.TestCase):
 
     def test_the_reduced_copy_keeps_four_columns_and_no_name(self):
         self.assertEqual(self.n, 10)                         # the address that is not one is left out
-        self.assertEqual(os.stat(self.out).st_mode & 0o777, 0o640)   # read by the services' group, not by everyone
         rows = {r[0]: r for r in self.rows()}
         self.assertEqual(rows["4b7f4c"], ["4b7f4c", "state", "0", "Swiss Air Force"])
         self.assertEqual(rows["33ffad"][1:3], ["state", "1"])

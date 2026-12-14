@@ -918,7 +918,7 @@ watchlist_fetch() {   # download the list and build the reduced copy; the old co
   else curl -fsSL --max-time 90 -o "$src.tmp" "$WATCHLIST_URL"; fi || { rm -f "$src.tmp"; echo "Could not download the watch list from GitHub (needs internet on the Pi)." >&2; return 1; }
   n=$(python3 "$ZB_HOME/flightinfo/watchlist.py" build "$src.tmp" "$out") || { rm -f "$src.tmp"; echo "The downloaded list is not plane-alert-db's: kept the previous one." >&2; return 1; }
   rm -f "$src.tmp"      # only the reduced copy is kept: the services need nothing else
-  chgrp "$ZB_USER" "$out" 2>/dev/null || true        # 0640: the two services read it as the wall's user
+  chmod 640 "$out"; chgrp "$ZB_USER" "$out" 2>/dev/null || true   # the two services read it as the wall's user
   echo "$n"
 }
 watchlist_groups_show() {

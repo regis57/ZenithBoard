@@ -257,7 +257,7 @@ root_or_die() { :; }
 check "watchlist: off by default, and said so"           '[ "$(watchlist_state)" = off ] && watchlist_status | grep -q "not on this Pi"'
 out=$(watchlist_cmd on)
 check "watchlist on: the list built, the setting on, the groups said" '[ "$(cfg_get WATCHLIST)" = 1 ] && [ -s "$ZB_WATCHLIST_OUT" ] && printf "%s" "$out" | grep -q "Watch list ON: 2 aircraft" && printf "%s" "$out" | grep -q "Bluesky (public posts): state, rescue, remarkable"'
-check "watchlist on: only the reduced copy is kept, with no name"     '[ ! -e "$t/data/plane-alert-db.csv" ] && [ ! -e "$t/data/plane-alert-db.csv.tmp" ] && ! grep -q "Oleg\|Oligarch" "$ZB_WATCHLIST_OUT"'
+check "watchlist on: only the reduced copy is kept, with no name, 0640" '[ "$(stat -c %a "$ZB_WATCHLIST_OUT")" = 640 ] && [ ! -e "$t/data/plane-alert-db.csv" ] && [ ! -e "$t/data/plane-alert-db.csv.tmp" ] && ! grep -q "Oleg\|Oligarch" "$ZB_WATCHLIST_OUT"'
 check "watchlist status: the count by group"                          'watchlist_cmd status | grep -q "state=1, rescue=0, remarkable=0, company=0, private=1"'
 check "watchlist groups: a word not known is refused, nothing changed" '! watchlist_cmd groups bluesky state,oligarchs 2>/dev/null && [ "$(cfg_get WATCHLIST_BLUESKY state,rescue,remarkable)" = "state,rescue,remarkable" ]'
 check "watchlist groups: Bluesky with private owners warns"           'watchlist_cmd groups bluesky state,private 2>&1 | grep -q "tell anyone where those jets are" && [ "$(cfg_get WATCHLIST_BLUESKY)" = "state,private" ]'

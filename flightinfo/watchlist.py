@@ -101,8 +101,7 @@ def build(src, dst):
     with open(tmp, "w", encoding="utf-8") as fh:
         fh.write("# ZenithBoard's reduced copy of plane-alert-db (ODbL 1.0): address, group, leaders, operator\n")
         fh.writelines(out)
-    os.chmod(tmp, 0o640)            # the services read it through their group (zenithboard watchlist on sets it)
-    os.replace(tmp, dst)
+    os.replace(tmp, dst)            # its mode and group are set by the shell step that calls this (lib/social.sh)
     return len(out)
 
 
