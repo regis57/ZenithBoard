@@ -9,7 +9,7 @@ The wall knows four things the radio does not tell it: which airline a callsign 
 | Airline name | Built-in list of about 90 major airlines; beyond it, the name the route answer carries (since 0.17.0) | No for the list; the rest rides on the route lookup |
 | Aircraft model name | `types.json`, refreshed monthly | Only for the refresh |
 | Registration and model, when the decoder does not know them | tar1090's database on the Pi if `data localdb on` (0.26.0, off by default), then [adsbdb.com](https://www.adsbdb.com/), then [hexdb.io](https://hexdb.io/) | No for tar1090's; yes for the others |
-| Route (from → to) | [adsbdb.com](https://www.adsbdb.com/) by callsign, with [hexdb.io](https://www.hexdb.io/) as a second opinion | Yes |
+| Route (from → to) | [adsbdb.com](https://www.adsbdb.com/) by callsign, with [hexdb.io](https://www.hexdb.io/) as a second opinion and, since 1.3 when `ROUTE_VRS` is on, [Virtual Radar Server's files](https://github.com/vradarserver/standing-data) as a third | Yes |
 | Photo | [Planespotters](https://www.planespotters.net/) by ICAO hex | Yes |
 | Silhouette | Drawn in code from the aircraft type | No |
 
@@ -47,6 +47,23 @@ From the owner's log of 17 to 19 November 2026, thirty posts without a route (ea
 | 5 | not an airline callsign (a registration such as 3AMSR, or none) | nothing: routes are looked up for airline callsigns |
 | 6 | the answer was still on its way | **fixed in 1.2.2**: an aircraft back over the antenna did not wait for it, the two-minute wait being timed from its first passage ever |
 
+Some of the first two kinds are charters and positioning flights that a third source knows: FIN9RL, on 14 December 2026, below.
+
+## A third opinion: Virtual Radar Server's files (1.3, off by default)
+
+On 14 December 2026 the owner's post of **FIN9RL** (a Finnair E190, northbound over Metz at 34,000 ft) went out without a route: adsbdb said *Berlin-Tegel → Helsinki* (Tegel has been closed since 2020, and the aircraft was hundreds of kilometres from that line, so it was refused), and hexdb did not know the callsign. The users of [Virtual Radar Server](https://www.virtualradarserver.co.uk/) keep their own list of routes, [published on GitHub](https://github.com/vradarserver/standing-data) and updated every day; it had **Geneva → Helsinki**, a ski charter the check keeps over Metz.
+
+`sudo zenithboard config-set ROUTE_VRS 1` (menu *2 The wall → 4 Photos, routes, aircraft names → 6*; `0` turns it off; `zenithboard status` says which) makes the wall read those files.
+
+* **Asked only when the first two have nothing**: when adsbdb's answer cannot be this flight or adsbdb does not know the callsign, at the same moment as hexdb. A route the aircraft can be on from adsbdb or hexdb is taken first.
+* **The same check**: a route from these files that the aircraft cannot be on is refused like the others. They are routes sent in by users, not timetables.
+* **One file per airline** (`routes/schema-01/F/FIN-all.csv`, 90 kB for Finnair; an airline with more than 10,000 routes, Ryanair or easyJet, is split by the number's first digit), and one file per two letters for the airports' positions and towns (`airports/schema-01/L/LS.csv`). Read from `raw.githubusercontent.com`, kept as text for a day, six files at most in memory (1.5 MB). The callsign is written as the files write it: `EZY0041AY` is looked up as `EZY41AY`.
+* **Free and open**: CC0 (public domain), no account, no key. [adsb.lol](https://www.adsb.lol/) serves the same files through its API, which its README says will need a key from its feeders one day; GitHub is asked directly.
+* **What leaves the Pi**: nothing of the flight. The Pi asks GitHub for the airline's whole file (all of Finnair's routes) and finds the callsign in it on the Pi; GitHub sees which airline's file was asked (for Ryanair or easyJet, also the number's first digit), not which flight. With the setting off, nothing.
+* **What it knew of the earlier posts without a route**: FIN9RL, SWR5MP (London → Zurich), WMT6X (Luton → Milan), BCS2219 (Stansted → Milan), ABR4VA (Liège → Geneva → Munich), EZY41AY, RYR26XQ, EJU81FR; not MTL363C, MYW5060, UAL3907 or AIA252F.
+
+The log says what each source answered: *no route: adsbdb gave a route this aircraft cannot be on, hexdb did not know the callsign, VRS did not know the callsign*.
+
 ## Nothing blocks the display
 
 Every outside lookup goes through `ThrottledLookup`, and the rule is absolute: **the display loop never waits for the network.** A lookup that is not answered yet returns nothing, the wall draws the row without it, and the answer appears on a later pass. At most one request leaves every 1.5 seconds, however many aircraft are overhead.
@@ -79,7 +96,7 @@ When adsbdb's answer is dropped, or since 0.99.3 when adsbdb does not know the c
 
 Since 0.99.3 a post that goes out without a route says why, in `zenithboard logs social`: `social: posted RYR73JA (rule) (no route: adsbdb did not know the callsign, hexdb did not know the callsign): …`. The reasons are *did not know the callsign*, *did not answer* (timeout, refusal), *gave a route this aircraft cannot be on*, *was not asked (too many lookups at once)*, and since 0.99.4 *answer still on its way (N lookups queued)* — the service waits two minutes for the lookups, then posts with what is known (EJU81FR, 29 October 2026, went out before hexdb's *Brussels → Nice*) — and *not an airline callsign* or *no callsign*: registrations such as T7NYD and aircraft without a callsign are never looked up. Before it, a post with an empty route row left no trace: on 29 October 2026 the owner's RYR73JA went out without *Charleroi → Turin*, which adsbdb gave half an hour later, and nothing said whether adsbdb did not know it yet or was never asked.
 
-**What leaves the Pi for a route.** Showing a route means asking for it: the radio does not carry it. Only the callsign goes out (to adsbdb, then to hexdb in the two cases above), and the code of an airport when hexdb's answer needs its position. A callsign is broadcast in the clear by the aircraft and shown on every public flight map; the receiver's position, radius and address never leave. `sudo zenithboard routes off` stops all of it, and the route rows stay empty.
+**What leaves the Pi for a route.** Showing a route means asking for it: the radio does not carry it. Only the callsign goes out (to adsbdb, then to hexdb in the two cases above), and the code of an airport when hexdb's answer needs its position. With `ROUTE_VRS` on, GitHub is asked for the airline's file and its airports' files, never for the callsign itself. A callsign is broadcast in the clear by the aircraft and shown on every public flight map; the receiver's position, radius and address never leave. `sudo zenithboard routes off` stops all of it, and the route rows stay empty.
 
 The airport positions used for these checks are never displayed. They exist only to judge plausibility, and are fetched once per airport and kept until the next restart.
 

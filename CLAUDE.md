@@ -51,6 +51,9 @@ The old command names are gone (Command-reference → *Names removed in 1.1*).
 word. What the Pi has and has not shown of it is in Project-status. **Next: lot 3**, measured first: nothing of the watch
 list is built before the counter has run on the Pi and the owner has said which categories he wants.
 
+**1.3.0 (14 December 2026)** holds the small lot the owner put before lot 3 the same day (*petit lot à part*): a third
+opinion on routes, Virtual Radar Server's files on GitHub (`ROUTE_VRS`, off by default). Lot 3 is 1.4, lot 4 1.5.
+
 ## Workflow for a change
 
 1. `git checkout main && git pull`, then a branch named for the change.

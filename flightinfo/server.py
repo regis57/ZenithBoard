@@ -27,7 +27,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "1.2.3"
+VERSION = "1.3.0"
 CONFIG_FILE = os.environ.get("ZENITHBOARD_CONFIG", "/etc/zenithboard/config.env")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -76,6 +76,7 @@ DEFAULTS = {
     "DISPLAY_MODE": "dots",     # dots (dot matrix) | flap (split-flap airport board)
     "SHOW_ROUTES": "1",         # where the flight comes from / goes to (looked up by callsign on adsbdb.com)
     "AIRLINE_LOOKUP": "0",      # 1.1: name the airline of a callsign that has no route (its three letters asked of adsbdb.com)
+    "ROUTE_VRS": "0",           # 1.3: a third opinion on routes, Virtual Radar Server's files on GitHub (CC0)
     "LOCAL_DB": "0",            # 0.26.0: read registrations and models from tar1090's aircraft database on this Pi
     "LOCAL_DB_DIR": "/usr/local/share/tar1090/git-db/db",
     "PORT": "8080",
@@ -1259,34 +1260,41 @@ def describe_type(ac, types=None):
 
 
 # --------------------------------------------------------------------------- planes
-def checked_route(flight, lat, lon, track, gs, route_lookup, route_fallback):
+def checked_route(flight, lat, lon, track, gs, route_lookup, route_fallback, route_third=None):
     """-> (route the aircraft can really be on, or None; True while an answer is still on its way; why there is no
     route, in words for the log, or None). adsbdb first; hexdb's second opinion when adsbdb's answer cannot be this
     flight, and since 0.99.3 when adsbdb does not know the callsign at all (the owner's posts of 29 October 2026:
     EZY41AY and RYR26XQ went out with no route, unknown to adsbdb, while hexdb had Luton -> Zurich and Stansted ->
-    Perugia)."""
+    Perugia). 1.3: the VRS files' third opinion, asked with hexdb's, when ROUTE_VRS is on (route_third)."""
     route = route_lookup(flight) if route_lookup is not None else None
     waiting = bool(route is None and route_lookup is not None and getattr(route_lookup, "pending", None) and route_lookup.pending(flight))
     first = getattr(route_lookup, "state", None)
     first = first(flight) if first else None
     checked = route_plausible(route, lat, lon, track, gs)
-    asked_second = False
-    if not checked and route_fallback is not None and (route or first == "unknown"):
-        asked_second = True
-        for leg in route_fallback(flight) or ():
+    asked_second = asked_third = False
+    still = []                                         # the opinions still on their way, in the order they are asked
+    for name, other in (("hexdb", route_fallback), ("VRS", route_third)):
+        if checked or other is None or not (route or first == "unknown"):
+            continue
+        if name == "hexdb":
+            asked_second = True
+        else:
+            asked_third = True
+        for leg in other(flight) or ():
             checked = route_plausible(leg, lat, lon, track, gs, strict=True)
             if checked:
                 break
-        if not checked and getattr(route_fallback, "pending", None) and route_fallback.pending(flight):
+        if not checked and getattr(other, "pending", None) and other.pending(flight):
             waiting = True
+            still.append((name, other))
     why = None
     if not checked and route_lookup is not None and waiting:
         # 0.99.4 (the owner's post of EJU81FR, 29 October 2026, 21:27): the service posts after two minutes even
         # when an answer is still on its way, and that post said nothing in the log (hexdb had Brussels -> Nice)
-        which, lk = ("hexdb", route_fallback) if asked_second else ("adsbdb", route_lookup)
+        which, lk = still[0] if still else ("adsbdb", route_lookup)
         n = getattr(lk, "backlog", None)
         n = n() if n else None
-        why = ("adsbdb did not know the callsign, " if asked_second and not route else "adsbdb gave a route this aircraft cannot be on, " if asked_second else "") + \
+        why = ("adsbdb did not know the callsign, " if still and not route else "adsbdb gave a route this aircraft cannot be on, " if still else "") + \
               "%s's answer still on its way" % which + (" (%d lookups queued)" % n if isinstance(n, int) else "")
     elif not checked and route_lookup is not None:
         # 0.99.3 (the owner's post of RYR73JA, 29 October 2026, Charleroi -> Turin known to adsbdb half an hour later,
@@ -1303,6 +1311,10 @@ def checked_route(flight, lat, lon, track, gs, route_lookup, route_fallback):
             why = "adsbdb " + words.get(first, first or "was not asked")
         if asked_second:
             why += ", hexdb " + words.get(second, second or "was not asked")
+        if asked_third:
+            third = getattr(route_third, "state", None)
+            third = third(flight) if third else None
+            why += ", VRS " + words.get(third, third or "was not asked")
     return checked, waiting, why
 
 
@@ -1324,7 +1336,8 @@ def beyond_helicopter(kind, alt, gs):
 
 
 def build_planes(data, lat, lon, radius_km, airlines=None, photo_lookup=None, demo=False, types=None, route_lookup=None,
-                 aircraft_lookup=None, route_fallback=None, only_hex=None, local_db=None, airline_lookup=None):
+                 aircraft_lookup=None, route_fallback=None, only_hex=None, local_db=None, airline_lookup=None,
+                 route_third=None):
     """Return (planes_in_radius_sorted_by_distance, total_with_position). only_hex: that aircraft alone, so asking
     about one far aircraft (social sharing's range record) does not set off lookups for everything in between."""
     airlines = airlines or {}
@@ -1362,7 +1375,8 @@ def build_planes(data, lat, lon, radius_km, airlines=None, photo_lookup=None, de
         if demo and ac.get("demo_route"):
             route = ac["demo_route"]
         else:
-            route, waiting, route_why = checked_route(flight, ac["lat"], ac["lon"], ac.get("track"), ac.get("gs"), route_lookup, route_fallback)
+            route, waiting, route_why = checked_route(flight, ac["lat"], ac["lon"], ac.get("track"), ac.get("gs"), route_lookup, route_fallback,
+                                                      route_third)
             if waiting:
                 pending.append("route")
         # The decoder only knows the type and the registration when its aircraft database has the airframe. When it
@@ -1925,6 +1939,143 @@ lookup_route_fallback.state = lambda callsign: _routes2.state((callsign or "").s
 lookup_route_fallback.backlog = lambda: _routes2.backlog()
 
 
+# --------------------------------------------------------------------------- routes, third opinion (VRS, optional)
+# 1.3 (the owner's post of FIN9RL, 14 December 2026: adsbdb had Berlin-Tegel -> Helsinki, closed since 2020, hexdb did not
+# know it; Virtual Radar Server's standing data had Geneva -> Helsinki, a ski charter, which the check keeps over Metz).
+# The routes users of Virtual Radar Server send in, published on GitHub under CC0 (public domain): no account, no key.
+# adsb.lol serves the same files, but its API is to need a key from its feeders one day; GitHub is asked directly.
+# Asked only when adsbdb's answer cannot be this flight or adsbdb does not know the callsign, as hexdb is, and off by
+# default (ROUTE_VRS). One file per airline (90 kB for Finnair, 250 kB at most), kept as text for a day, a few at once.
+VRS_URL = "https://raw.githubusercontent.com/vradarserver/standing-data/main"
+VRS_FILE_TTL_S = 24 * 3600
+VRS_FILES_KEPT = 6                  # a few airlines' files in memory at once, 1.5 MB at most
+VRS_NUMBER_RE = re.compile(r"^([A-Z]{3})(\d[A-Z0-9]*)$")
+VRS_AIRPORT_RE = re.compile(r"^[A-Z0-9]{3,4}$")
+_vrs_files = {}                     # path -> (fetched at, text, or None when GitHub has no such file)
+_vrs_lock = threading.Lock()
+
+
+def vrs_callsign(callsign):
+    """The callsign as the VRS files write it: leading zeros of the number dropped, a 0 put back when nothing but
+    letters would be left (their README: EZY0001 -> EZY1, EZY00AB -> EZY0AB). None for what is not an airline's."""
+    m = VRS_NUMBER_RE.match(str(callsign or "").strip().upper())
+    if not m:
+        return None
+    num = m.group(2).lstrip("0")
+    if not num or not num[0].isdigit():
+        num = "0" + num
+    return m.group(1) + num if len(num) <= 4 else None
+
+
+def _vrs_text(path):
+    """The file's text, None when GitHub has no such file (404, remembered for the day too); raises when GitHub cannot
+    be reached, so that nothing wrong is remembered."""
+    now = time.time()
+    with _vrs_lock:
+        hit = _vrs_files.get(path)
+        if hit and now - hit[0] < VRS_FILE_TTL_S:
+            return hit[1]
+    try:
+        req = urllib.request.Request(VRS_URL + "/" + path, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            text = resp.read(1 << 20).decode("utf-8-sig", "replace")
+    except urllib.error.HTTPError as exc:
+        if exc.code != 404:
+            raise
+        text = None
+    with _vrs_lock:
+        if len(_vrs_files) >= VRS_FILES_KEPT and path not in _vrs_files:
+            del _vrs_files[min(_vrs_files, key=lambda k: _vrs_files[k][0])]
+        _vrs_files[path] = (now, text)
+    return text
+
+
+def _vrs_row(text, key):
+    """The row of the CSV text whose first column is key, as a list of columns, or None. No quoted commas in the
+    columns read here (codes only), so a plain split is enough."""
+    if not text:
+        return None
+    at = text.find("\n" + key + ",")
+    if at < 0:
+        return None
+    end = text.find("\n", at + 1)
+    return text[at + 1:end if end >= 0 else len(text)].rstrip("\r").split(",")
+
+
+def parse_vrs_route(row):
+    """A route row -> [(code, code), ...] for each leg; anything odd -> []. 'EBLG-LSGG-EDDM' gives two legs."""
+    if not row or len(row) < 5:
+        return []
+    codes = [c.strip().upper() for c in row[4].split("-")]
+    if not 2 <= len(codes) <= 6 or not all(VRS_AIRPORT_RE.match(c) for c in codes):
+        return []
+    return [(codes[i], codes[i + 1]) for i in range(len(codes) - 1) if codes[i] != codes[i + 1]]
+
+
+def _vrs_airport(code):
+    """-> airport dict with lat/lon, from the airport files (airports/schema-01/L/LS.csv for LSGG), or None."""
+    key = "vrs:" + code
+    with _airport_lock:
+        if key in _airport_cache:
+            return _airport_cache[key]
+    row = _vrs_row(_vrs_text("airports/schema-01/%s/%s.csv" % (code[0], code[:2])), code)
+    a = None
+    if row and len(row) >= 8:
+        try:
+            lat, lon = float(row[6]), float(row[7])
+        except ValueError:
+            lat = lon = None
+        if lat is not None and math.isfinite(lat) and math.isfinite(lon):
+            # Code,Name,ICAO,IATA,Location,CountryISO2,Latitude,Longitude: names with a comma are quoted; the airport
+            # is then left out rather than read wrong (none of the European ones checked on 14 December 2026)
+            if not any(c.startswith('"') for c in row[:8]):
+                a = {"iata": row[3].strip(), "icao": (row[2].strip() or code), "name": row[1].strip(),
+                     "city": tidy_place(row[4].strip()), "country": row[5].strip(), "lat": lat, "lon": lon}
+                if not a["city"]:
+                    a["city"] = city_of_airport(a["name"], lat, lon)
+    with _airport_lock:
+        if len(_airport_cache) > 2000:
+            _airport_cache.clear()
+        _airport_cache[key] = a
+    return a
+
+
+def _route3_api(callsign):
+    """-> (list of routes|None, ok). A code with more than 10 000 routes (RYR, EZY) is split by the number's first
+    digit (RYR-2.csv); the others are in one file (FIN-all.csv)."""
+    cs = vrs_callsign(callsign)
+    if not cs:
+        return None, True
+    code, num = cs[:3], cs[3:]
+    try:
+        text = _vrs_text("routes/schema-01/%s/%s-all.csv" % (code[0], code))
+        if text is None:
+            text = _vrs_text("routes/schema-01/%s/%s-%s.csv" % (code[0], code, num[0]))
+        out = []
+        for a, b in parse_vrs_route(_vrs_row(text, cs))[:4]:
+            pa, pb = _vrs_airport(a), _vrs_airport(b)
+            if pa and pb:
+                out.append({"from": pa, "to": pb})
+        return (out or None), True
+    except Exception as exc:
+        print("route (VRS) %s failed (%s), retrying in %d s" % (callsign, exc, ROUTE_RETRY_S), file=sys.stderr, flush=True)
+        return None, False
+
+
+_routes3 = ThrottledLookup(_route3_api, ROUTE_GAP_S, ROUTE_RETRY_S, ROUTE_MISS_RETRY_S, found_ttl=ROUTE_TTL_S, max_queue=20)
+
+
+def lookup_route_vrs(callsign):
+    """Non-blocking: the routes the VRS files hold for this callsign (a list), or None while unknown / not asked yet."""
+    cs = (callsign or "").strip().upper()
+    return _routes3.get(cs) if CALLSIGN_RE.match(cs) else None
+
+
+lookup_route_vrs.pending = lambda callsign: _routes3.pending((callsign or "").strip().upper())
+lookup_route_vrs.state = lambda callsign: _routes3.state((callsign or "").strip().upper())
+lookup_route_vrs.backlog = lambda: _routes3.backlog()
+
+
 # --------------------------------------------------------------------------- aircraft model (adsbdb.com, optional)
 # Fallback for aircraft whose type / registration the decoder does not know: adsbdb.com is asked by hex code.
 AIRCRAFT_GAP_S = 2.0
@@ -2262,12 +2413,13 @@ def _shown_airport(a):
 
 
 def describe_farthest(rec, cfg, route_lookup=None, route_fallback=None, aircraft_lookup=None, airlines=None, types=None,
-                      airline_lookup=None):
+                      airline_lookup=None, route_third=None):
     """One of the tracker's records, as the statistics timer writes it down: the airline, the route and the model when
     they are known, the nearest large city; neither the aircraft's position nor the antenna's. "pending" lists what is
     still being looked up, so the timer can wait a few seconds for it."""
     flight, pending = rec.get("flight") or "", []
-    route, waiting, _ = checked_route(flight, rec["lat"], rec["lon"], rec.get("track"), rec.get("gs"), route_lookup, route_fallback)
+    route, waiting, _ = checked_route(flight, rec["lat"], rec["lon"], rec.get("track"), rec.get("gs"), route_lookup, route_fallback,
+                                   route_third)
     if waiting:
         pending.append("route")
     reg, code, found = rec.get("registration"), rec.get("type"), None
@@ -2308,7 +2460,8 @@ def farthest_answer(cfg):
     rl = lookup_route if routes else None
     return {"enabled": True, "days": [describe_farthest(r, cfg, rl, lookup_route_fallback if rl else None,
                                                         lookup_aircraft if routes else None,
-                                                        airline_lookup=lookup_airline if real and cfg_bool(cfg, "AIRLINE_LOOKUP") else None)
+                                                        airline_lookup=lookup_airline if real and cfg_bool(cfg, "AIRLINE_LOOKUP") else None,
+                                                        route_third=lookup_route_vrs if rl and cfg_bool(cfg, "ROUTE_VRS") else None)
                              for r in _farthest.snapshot()]}
 
 
@@ -2526,7 +2679,8 @@ class Handler(BaseHTTPRequestHandler):
             return build_planes(data, cfg_float(cfg, "LAT", 0), cfg_float(cfg, "LON", 0), radius,
                                 load_airlines(cfg), lookup, demo, load_types(cfg), route_lookup, aircraft_lookup, route_fallback,
                                 only_hex=hex_code, local_db=local_db_dir(cfg),
-                                airline_lookup=lookup_airline if real_lookups and cfg_bool(cfg, "AIRLINE_LOOKUP") else None)
+                                airline_lookup=lookup_airline if real_lookups and cfg_bool(cfg, "AIRLINE_LOOKUP") else None,
+                                route_third=lookup_route_vrs if route_lookup is not None and cfg_bool(cfg, "ROUTE_VRS") else None)
         planes, total = describe()
 
         def squawking(hex_code):                    # the one aircraft, wherever it is in range, as the wall shows any other

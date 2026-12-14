@@ -957,6 +957,124 @@ class RouteTests(unittest.TestCase):
 
 
 
+class VrsRouteTests(unittest.TestCase):
+    """1.3: Virtual Radar Server's route files as a third opinion (ROUTE_VRS), after the owner's post of FIN9RL on
+    14 December 2026: adsbdb had Berlin-Tegel -> Helsinki, hexdb nothing, the VRS files Geneva -> Helsinki."""
+    ROUTES = {"routes/schema-01/F/FIN-all.csv": "\ufeffCallsign,Code,Number,AirlineCode,AirportCodes\nFIN1,FIN,1,FIN,EFHK-KLAX\n"
+                                                 "FIN9RL,FIN,9RL,FIN,LSGG-EFHK\nFIN9R,FIN,9R,FIN,EFHK-LSGG\n",
+              "routes/schema-01/R/RYR-all.csv": None,
+              "routes/schema-01/R/RYR-2.csv": "Callsign,Code,Number,AirlineCode,AirportCodes\nRYR26XQ,RYR,26XQ,RYR,EGSS-LIRZ\n",
+              "routes/schema-01/A/ABR-all.csv": "Callsign,Code,Number,AirlineCode,AirportCodes\nABR4VA,ABR,4VA,ABR,EBLG-LSGG-EDDM\r\n",
+              "airports/schema-01/L/LS.csv": "Code,Name,ICAO,IATA,Location,CountryISO2,Latitude,Longitude,AltitudeFeet\n"
+                                             "LSGG,Geneva Cointrin International Airport,LSGG,GVA,Geneva,CH,46.238098,6.108950,1411\n",
+              "airports/schema-01/E/EF.csv": "Code,Name,ICAO,IATA,Location,CountryISO2,Latitude,Longitude,AltitudeFeet\n"
+                                             "EFHK,Helsinki Vantaa Airport,EFHK,HEL,Helsinki,FI,60.317200,24.963301,179\n",
+              "airports/schema-01/E/EB.csv": "Code,Name,ICAO,IATA,Location,CountryISO2,Latitude,Longitude,AltitudeFeet\n"
+                                             "EBLG,Liege Airport,EBLG,LGG,Liège,BE,50.637402,5.443220,659\n",
+              "airports/schema-01/E/ED.csv": "Code,Name,ICAO,IATA,Location,CountryISO2,Latitude,Longitude,AltitudeFeet\n"
+                                             "EDDM,Munich Airport,EDDM,MUC,Munich,DE,48.353802,11.786100,1487\n"}
+
+    def setUp(self):
+        self.read = []
+        self._text = server._vrs_text
+        server._vrs_text = lambda path: self.read.append(path) or self.ROUTES.get(path)
+        server._airport_cache.clear()
+
+    def tearDown(self):
+        server._vrs_text = self._text
+        server._airport_cache.clear()
+
+    def test_callsigns_are_written_as_the_files_write_them(self):
+        # their README: EZY0001 -> EZY1, EZY0000 -> EZY0, EZY00AB -> EZY0AB
+        self.assertEqual([server.vrs_callsign(c) for c in ("EZY1200", "EZY0001", "EZY0000", "EZY00AB", "FIN9RL")],
+                         ["EZY1200", "EZY1", "EZY0", "EZY0AB", "FIN9RL"])
+        self.assertIsNone(server.vrs_callsign("F-GKXA"))
+        self.assertIsNone(server.vrs_callsign("DLH"))
+
+    def test_fin9rl_is_geneva_to_helsinki_and_kept_over_metz(self):
+        routes, ok = server._route3_api("FIN9RL")
+        self.assertTrue(ok)
+        self.assertEqual([(r["from"]["iata"], r["from"]["city"], r["to"]["iata"], r["to"]["city"]) for r in routes],
+                         [("GVA", "Geneva", "HEL", "Helsinki")])
+        # where the owner's post put it: over Metz, northbound, 387 kt
+        self.assertIsNotNone(server.route_plausible(routes[0], 49.25, 6.17, 5, 387, strict=True))
+        # a callsign that is only the start of another (FIN9R) is not taken for it
+        self.assertEqual(server._route3_api("FIN9R")[0][0]["to"]["iata"], "GVA")
+
+    def test_a_big_airline_is_read_from_the_file_of_the_first_digit(self):
+        routes, ok = server._route3_api("RYR26XQ")
+        self.assertTrue(ok)
+        self.assertEqual(self.read[:2], ["routes/schema-01/R/RYR-all.csv", "routes/schema-01/R/RYR-2.csv"])
+        self.assertIsNone(routes)              # Stansted and Perugia are not in these airport files: no half route
+
+    def test_several_legs_are_all_offered_and_unknown_callsigns_are_an_answer(self):
+        routes, _ = server._route3_api("ABR4VA")
+        self.assertEqual([(r["from"]["icao"], r["to"]["icao"]) for r in routes], [("EBLG", "LSGG"), ("LSGG", "EDDM")])
+        self.assertEqual(server._route3_api("FIN123"), (None, True))
+        self.assertEqual(server._route3_api("MTL363C"), (None, True))      # no file for the airline at all
+
+    def test_github_out_of_reach_is_asked_again_later(self):
+        def down(path):
+            raise OSError("no route to host")
+        server._vrs_text = down
+        self.assertEqual(server._route3_api("FIN9RL"), (None, False))
+
+    def test_the_third_opinion_is_asked_only_when_the_first_two_have_nothing(self):
+        txl = {"iata": "TXL", "icao": "EDDT", "city": "Berlin", "lat": 52.56, "lon": 13.29}
+        hel = {"iata": "HEL", "icao": "EFHK", "city": "Helsinki", "lat": 60.3172, "lon": 24.9633}
+        gva = {"iata": "GVA", "icao": "LSGG", "city": "Geneva", "lat": 46.2381, "lon": 6.1090}
+        data = {"aircraft": [{"hex": "461f50", "flight": "FIN9RL", "lat": 49.25, "lon": 6.17, "seen_pos": 0, "track": 5, "gs": 387}]}
+        first = lambda cs: {"from": txl, "to": hel}
+        first.pending = lambda cs: False
+        first.state = lambda cs: "found"
+        second = lambda cs: None
+        second.pending = lambda cs: False
+        second.state = lambda cs: "unknown"
+        asked = []
+        third = lambda cs: asked.append(cs) or [{"from": gva, "to": hel}]
+        third.pending = lambda cs: False
+        third.state = lambda cs: "found"
+        # off (the default): the post of 14 December, and its log line word for word
+        planes, _ = server.build_planes(data, 49.25, 6.2, 50, {}, None, False, None, first, None, second)
+        self.assertIsNone(planes[0]["route"])
+        self.assertEqual(planes[0]["route_why"], "adsbdb gave a route this aircraft cannot be on, hexdb did not know the callsign")
+        # on: Geneva -> Helsinki
+        planes, _ = server.build_planes(data, 49.25, 6.2, 50, {}, None, False, None, first, None, second, route_third=third)
+        self.assertEqual((planes[0]["route"]["from"]["iata"], planes[0]["route"]["to"]["iata"]), ("GVA", "HEL"))
+        self.assertIsNone(planes[0]["route_why"])
+        # adsbdb's route fits: the third is never asked
+        asked.clear()
+        first2 = lambda cs: {"from": gva, "to": hel}
+        first2.pending = lambda cs: False
+        first2.state = lambda cs: "found"
+        planes, _ = server.build_planes(data, 49.25, 6.2, 50, {}, None, False, None, first2, None, second, route_third=third)
+        self.assertEqual((asked, planes[0]["route"]["from"]["iata"]), ([], "GVA"))
+        # all three wrong or unknown: the log says what each answered
+        none = lambda cs: None
+        none.pending = lambda cs: False
+        none.state = lambda cs: "unknown"
+        planes, _ = server.build_planes(data, 49.25, 6.2, 50, {}, None, False, None, first, None, second, route_third=none)
+        self.assertEqual(planes[0]["route_why"], "adsbdb gave a route this aircraft cannot be on, hexdb did not know the callsign, VRS did not know the callsign")
+        # the VRS route the aircraft cannot be on is refused like the others (flown the other way: Helsinki -> Geneva)
+        back = lambda cs: [{"from": hel, "to": gva}]
+        back.pending = lambda cs: False
+        back.state = lambda cs: "found"
+        planes, _ = server.build_planes(data, 49.25, 6.2, 50, {}, None, False, None, first, None, second, route_third=back)
+        self.assertIsNone(planes[0]["route"])
+        self.assertTrue(planes[0]["route_why"].endswith(", VRS gave a route this aircraft cannot be on"))
+        # still on its way: the post waits for it and the log names it
+        none.pending = lambda cs: True
+        none.backlog = lambda: 2
+        planes, _ = server.build_planes(data, 49.25, 6.2, 50, {}, None, False, None, first, None, second, route_third=none)
+        self.assertEqual((planes[0]["pending"], planes[0]["route_why"]),
+                         (["route"], "adsbdb gave a route this aircraft cannot be on, VRS's answer still on its way (2 lookups queued)"))
+
+    def test_off_by_default_and_said_in_the_settings(self):
+        self.assertEqual(server.DEFAULTS["ROUTE_VRS"], "0")
+        with open(os.path.join(os.path.dirname(__file__), "..", "lib", "common.sh")) as fh:
+            self.assertIn("\nROUTE_VRS=0\n", fh.read())
+
+
 class UatMergeTests(unittest.TestCase):
     def test_path_only_when_enabled(self):
         self.assertIsNone(server.uat_json_path({"UAT978": "0"}))
