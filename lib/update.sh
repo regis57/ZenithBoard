@@ -359,6 +359,7 @@ zb_update_components() {
   social_migrate
   if [ "$(cfg_get SOCIAL 0)" = 1 ]; then social_install_units; fi
   if [ "$(cfg_get TELEGRAM 0)" = 1 ]; then telegram_install_units; fi       # 0.99.6: the new code, at once
+  watchlist_refresh       # 1.4: the watch list, when it is on, read again from plane-alert-db
   zb_mlat_guard
   zb_wall_check
   zb_system_updates_note

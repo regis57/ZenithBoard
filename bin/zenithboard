@@ -130,6 +130,8 @@ ZenithBoard $ZB_VERSION - ADSB Flight Info
   zenithboard social template [list|tags|add TEXT|del N|set TEXT|undo|test [TEXT]]   your own post templates (the "custom" style); set none deletes them all, undo puts back the ones before
   zenithboard social radius [KM]        the sharing radius, 1 to 200 km (not the wall's)
   zenithboard social rules [all|LIST]   what is worth a post: all, or some of military,helicopter,heavy,rare,farthest
+  zenithboard watchlist [on|off|update]  remarkable aircraft from plane-alert-db (air forces, governments, rescue...) said in the posts and the Telegram crossings (off by default)
+  zenithboard watchlist groups bluesky|telegram LIST   which groups each one speaks of: state, rescue, remarkable, company, private, or none
   zenithboard social ignore [add|remove WORD...|clear]   aircraft never to post (registration, ICAO address or callsign); Telegram crossings too, never the squawks
   zenithboard social check              try the account
   zenithboard social remove             forget the account, stop the service (asks you to type remove)
@@ -402,6 +404,8 @@ case "${1:-}" in
       look)   [ "${3:-status}" = status ] || root_or_die; graphs_look "${3:-status}" ;;
       *) die "Usage: zenithboard graphs on|off|status|look zenithboard|original" ;;
     esac ;;
+  watchlist)
+    shift; watchlist_cmd "$@" ;;
   social)
     case "${2:-status}" in
       setup)  root_or_die; social_setup ;;

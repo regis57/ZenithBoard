@@ -53,8 +53,9 @@ list is built before the counter has run on the Pi and the owner has said which 
 
 **1.3.0 (14 December 2026)** holds the small lot the owner put before lot 3 the same day (*petit lot à part*): a third
 opinion on routes, Virtual Radar Server's files on GitHub (`ROUTE_VRS`, off by default). Lot 3 is 1.4, lot 4 1.5.
-**Lot 3 started the same day**: its count is 1.3.1 (`zenithboard stats watchlist`, read from the day files already kept);
-the rule waits for the owner's paste of it and his choice of categories.
+**Lot 3 is 1.4.0 (14 December 2026)**: its count 1.3.1 (`zenithboard stats watchlist`), read on the Pi the same day, then
+the watch list (`WATCHLIST`, off by default) with the owner's groups: Bluesky states, rescue, remarkable; Telegram all.
+The list's labels never shown, no one ever named. **Next: lot 4** (the networks).
 
 ## Workflow for a change
 

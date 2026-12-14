@@ -394,6 +394,26 @@ Measured with the real code, GeoNames' real files and EOX's real tiles, on 20 Oc
 
 `sudo zenithboard social photolink on` (or menu *7 Options → 3 Bluesky → 4 How a post looks → 5*): when the wall has a Planespotters photo of the aircraft, the post ends with a line *Photo: Jane Doe / Planespotters*, the whole line a link to the photo's page. The photographer is named and the picture opens at Planespotters, full size. **Only the link**: Planespotters' [photo API terms](https://www.planespotters.net/photo/api) forbid storing, re-hosting or passing on the picture, so it is never posted, and the post carries no link card (Bluesky's card would mean uploading the thumbnail). With photos off on the wall, or no photo for that aircraft, there is no line. When the text would not fit beside it, the line is left out rather than the text cut. JetPhotos is not used: it has no photo API, and finding out whether it has a photo would mean querying the site, which its terms do not grant. Off by default.
 
+## The watch list (1.4, off by default)
+
+Lot 3 of the [Roadmap](Roadmap#the-lots-after-10), built on figures: over the thirty-one days before 14 December 2026 the reference Pi heard 622 aircraft of [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db)'s watch list anywhere in range, 52 on a day at the median (`zenithboard stats watchlist`, [Statistics](Statistics#the-watch-list-counted-131)). The list is open (ODbL 1.0) and kept by volunteers; it gives each aircraft, by its ICAO address, an operator and one of 54 categories.
+
+`sudo zenithboard watchlist on` (menu *Bluesky → 3 Words and rules → 3*) downloads it and keeps a reduced copy on the Pi (`/var/lib/zenithboard/watchlist.tsv`): the address, one of five groups, whether the category is the transport of a state's leaders, and the operator. Nothing else of the list is kept: not its tags, its links or its pictures. An aircraft of the list crossing the sharing radius is then said first, ahead of the other rules:
+
+| Group | What it holds | Bluesky (public) | Telegram (your chat) |
+|---|---|---|---|
+| `state` | air forces, navies, armies, governments, heads of state, the UN | yes | yes |
+| `rescue` | air ambulances, police, firefighters, coastguards | yes | yes |
+| `remarkable` | historic and unusual airframes, display teams, survey and contractor aircraft | yes | yes |
+| `company` | corporate jets | no | yes |
+| `private` | private owners | no | yes, never named |
+
+The groups are the owner's choice of 14 December 2026; `sudo zenithboard watchlist groups bluesky|telegram LIST|none` changes them (Bluesky with `company` or `private` warns: a public post says where that jet is).
+
+**What it says.** The post opens on what the aircraft is and who flies it: *Remarkable aircraft, Swiss Air Force: Military flight …*; for the transport of a state's leaders, *State aircraft of Italy, possibly carrying its leaders: …* (the country from the aircraft's own address); in the Telegram message, the same as its *why* line, and for a corporate jet *An aircraft of Aeronexus, possibly carrying its leaders.* The list's own labels (*Dictator Alert*, *Oligarch* and its other jokes and judgements) are never shown: the owner, *censure les mots type dictator alert et tout ce qui est controversial*. **No one is ever named**: the private owners' operator column names people, so it is not even kept on the Pi, and their aircraft is *A remarkable aircraft.*; a state aircraft is *possibly carrying its leaders*, never a person (*tiens-toi à possible dirigeant de xyz pays / corporation*). In the twenty-two languages of the posts, without a native review.
+
+**Kept up to date**: read again at each `zenithboard update`, or by `sudo zenithboard watchlist update`; a download that is not the list keeps the copy there. `sudo zenithboard watchlist off` removes the copy and the setting. The aircraft never to post (`social ignore`) stay out, on the list or not.
+
 ## What gets posted, and what never does
 
 **Aircraft never to post (1.1).** The regulars that would fill the feed, a flying school's aircraft, the police helicopter over its own base, are left out by name: `sudo zenithboard social ignore add F-GXXX` (menu *7 Options → 3 Bluesky → 3 Words and rules → 2*, or the console's *Aircraft never to post*). A word is a registration (`F-GXXX`, with or without its hyphen), an ICAO address (`3944ef`) or a callsign (`SAMU57`), fifty at most; `sudo zenithboard social ignore` lists them, `remove F-GXXX` takes one off, `clear` empties the list and says how to put it back. The list is empty by default and the services take a change at their next look. What it does and does not do:

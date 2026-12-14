@@ -39,6 +39,9 @@ SOCIAL_MAP	enum	normal night satellite terrain none rotate
 SOCIAL_THEME	enum	amber green red white turquoise rotate
 SOCIAL_IGNORE	re	^([A-Z0-9][A-Z0-9-]{1,8}(,[A-Z0-9][A-Z0-9-]{1,8}){0,49})?$
 SOCIAL_RULES	words	military helicopter heavy rare farthest
+WATCHLIST	number	-	0 1
+WATCHLIST_BLUESKY	words	state rescue remarkable company private none
+WATCHLIST_TELEGRAM	words	state rescue remarkable company private none
 TELEGRAM_RULES	words	military helicopter heavy
 SHOW_PHOTOS	number	-
 SHOW_ROUTES	number	-

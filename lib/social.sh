@@ -798,10 +798,12 @@ social_menu() {
         wr=$(wt_menu "Words and rules." \
           words "1  Place name, radius, gap, what is worth a post" \
           ignore "2  Aircraft never to post: $(cfg_get SOCIAL_IGNORE "" | tr ',' '\n' | grep -c .)" \
+          watch "3  Watch list of remarkable aircraft: $(watchlist_state)" \
           back "Return to the previous menu") || continue
         case "$wr" in
           words) social_setup_words && wt_msg "Saved." 7 || true ;;
           ignore) social_ignore_menu ;;
+          watch) watchlist_menu ;;
         esac ;;
       look) social_look_menu ;;
       weekly) summary_menu ;;
@@ -894,6 +896,107 @@ social_look_menu() {
         elif wt_yesno "Name the towns on the maps from the region's own list?\n\nThe Pi downloads GeoNames' files of the countries within 400 km (about 24 MB around Metz, once) and keeps every populated place, ranked by population or, where it is unknown, by rank (capital, province seat, village). Useful where the shipped lists know few towns. Nothing about this Pi is sent." 14; then
           clear; social_set_places on; read -rp "Press Enter to continue..." _
         fi ;;
+      *) return 0 ;;
+    esac
+  done
+}
+
+# ---------------------------------------------------------------- lot 3 (1.4): the watch list
+# Remarkable aircraft from plane-alert-db (ODbL 1.0), for the Bluesky posts and the Telegram crossings. Off by default.
+# `on` downloads the list and keeps a reduced copy the services read (flightinfo/watchlist.py: the address, the group,
+# the leaders' mark, the operator; never a private owner's name); `off` removes both files and the setting, as before.
+# The groups each service speaks of are the owner's choice of 14 December 2026, settings of their own.
+WATCHLIST_URL="https://raw.githubusercontent.com/sdr-enthusiasts/plane-alert-db/main/plane-alert-db.csv"
+WATCHLIST_GROUPS="state rescue remarkable company private"
+watchlist_file() { echo "${ZB_WATCHLIST_OUT:-$ZB_DATA/watchlist.tsv}"; }
+watchlist_state() { [ "$(cfg_get WATCHLIST 0)" = 1 ] && echo on || echo off; }
+watchlist_fetch() {   # download the list and build the reduced copy; the old copy is kept when either step fails
+  local src out n
+  out=$(watchlist_file); src="${out%/*}/plane-alert-db.csv"
+  install -d -m 755 "${out%/*}" || return 1
+  if [ -n "${ZB_WATCHLIST_SRC:-}" ]; then cp "$ZB_WATCHLIST_SRC" "$src.tmp"
+  else curl -fsSL --max-time 90 -o "$src.tmp" "$WATCHLIST_URL"; fi || { rm -f "$src.tmp"; echo "Could not download the watch list from GitHub (needs internet on the Pi)." >&2; return 1; }
+  n=$(python3 "$ZB_HOME/flightinfo/watchlist.py" build "$src.tmp" "$out") || { rm -f "$src.tmp"; echo "The downloaded list is not plane-alert-db's: kept the previous one." >&2; return 1; }
+  rm -f "$src.tmp"      # only the reduced copy is kept: the services need nothing else
+  echo "$n"
+}
+watchlist_groups_show() {
+  echo "Bluesky (public posts): $(cfg_get WATCHLIST_BLUESKY "state,rescue,remarkable" | sed 's/,/, /g')"
+  echo "Telegram (your chat):   $(cfg_get WATCHLIST_TELEGRAM "state,rescue,remarkable,company,private" | sed 's/,/, /g')"
+}
+watchlist_status() {
+  local f n
+  f=$(watchlist_file)
+  echo "Watch list of remarkable aircraft: $(watchlist_state)"
+  if [ -s "$f" ]; then
+    n=$(python3 "$ZB_HOME/flightinfo/watchlist.py" count "$f" 2>/dev/null)
+    echo "The list: plane-alert-db (ODbL 1.0), downloaded $(date -r "$f" '+%d %B %Y'): ${n// /, }"
+  else
+    echo "The list: not on this Pi (turn on: sudo zenithboard watchlist on)"
+  fi
+  watchlist_groups_show
+  echo "Groups: state (air forces, governments), rescue (air ambulances, police, firefighters, coastguards),"
+  echo "remarkable (historic and unusual airframes, survey and display aircraft), company (corporate jets),"
+  echo "private (private owners: never named). The list's own labels are never shown."
+}
+watchlist_on() {
+  local n
+  n=$(watchlist_fetch) || return 1
+  cfg_set WATCHLIST 1
+  echo "Watch list ON: $n aircraft from plane-alert-db (ODbL 1.0). It is read again at each update (zenithboard update) or by: sudo zenithboard watchlist update"
+  watchlist_groups_show
+  echo "An aircraft of the list crossing the sharing radius is said first, with who flies it; never a person's name."
+  echo "Change the groups: sudo zenithboard watchlist groups bluesky|telegram state,rescue,...|none"
+}
+watchlist_off() {
+  local f; f=$(watchlist_file)
+  cfg_set WATCHLIST 0; rm -f "$f" "${f%/*}/plane-alert-db.csv.tmp"
+  echo "Watch list OFF: the list is removed from this Pi; the groups chosen are kept for next time."
+}
+watchlist_refresh() {   # at each update: a list that is on is read again; nothing when it is off
+  [ "$(cfg_get WATCHLIST 0)" = 1 ] || return 0
+  watchlist_fetch >/dev/null || warn "watch list: kept the previous copy"
+}
+watchlist_groups() {   # watchlist_groups bluesky|telegram LIST|none
+  local key w out=""
+  case "${1:-}" in bluesky) key=WATCHLIST_BLUESKY ;; telegram) key=WATCHLIST_TELEGRAM ;;
+    *) echo "Usage: zenithboard watchlist groups bluesky|telegram state,rescue,remarkable,company,private|none" >&2; return 1 ;; esac
+  [ -n "${2:-}" ] || { echo "Usage: zenithboard watchlist groups $1 state,rescue,remarkable,company,private|none" >&2; return 1; }
+  if [ "$2" != none ]; then
+    for w in ${2//,/ }; do
+      case " $WATCHLIST_GROUPS " in *" $w "*) out="${out:+$out,}$w" ;; *) echo "Not a group: $w (state, rescue, remarkable, company, private, or none)" >&2; return 1 ;; esac
+    done
+  else out=none; fi
+  if [ "$1" = bluesky ] && case ",$out," in *,company,*|*,private,*) true ;; *) false ;; esac; then
+    echo "Note: company and private aircraft in public posts tell anyone where those jets are. Never a name is said." >&2
+  fi
+  cfg_set "$key" "$out"; watchlist_groups_show
+}
+watchlist_cmd() {   # zenithboard watchlist [status|on|off|update|groups ...]
+  local n
+  case "${1:-status}" in
+    status) watchlist_status ;;
+    on)     root_or_die; watchlist_on ;;
+    off)    root_or_die; watchlist_off ;;
+    update) root_or_die; [ "$(cfg_get WATCHLIST 0)" = 1 ] || { echo "The watch list is off (turn on: sudo zenithboard watchlist on)."; return 1; }
+            n=$(watchlist_fetch) && echo "Watch list read again: $n aircraft." ;;
+    groups) shift; if [ "$#" -eq 0 ]; then watchlist_groups_show; else root_or_die; watchlist_groups "$@"; fi ;;
+    *) echo "Usage: zenithboard watchlist [status|on|off|update|groups bluesky|telegram LIST]" >&2; return 1 ;;
+  esac
+}
+watchlist_menu() {
+  local c
+  while true; do
+    c=$(wt_menu "Watch list of remarkable aircraft: $(watchlist_state)\n\nAir forces, governments, air ambulances, historic airframes... from plane-alert-db's free list. An aircraft of the list crossing your sharing radius is said first, with who flies it. The list's own labels are never shown, nor a person's name.\n\n$(watchlist_groups_show)" \
+      onoff "1  Turn it $( [ "$(watchlist_state)" = on ] && echo OFF || echo ON )" \
+      bsky "2  Groups for Bluesky (public)" \
+      tg "3  Groups for Telegram (your chat)" \
+      back "Return to the previous menu") || return 0
+    case "$c" in
+      onoff) clear; if [ "$(watchlist_state)" = on ]; then watchlist_off; else watchlist_on; fi; read -rp "Press Enter to continue..." _ ;;
+      bsky|tg) local v svc; [ "$c" = bsky ] && svc=bluesky || svc=telegram
+        v=$(wt_input "Groups for $svc, separated by commas: state, rescue, remarkable, company, private, or none." "$(cfg_get "WATCHLIST_$(tr '[:lower:]' '[:upper:]' <<<"$svc")" "")") || continue
+        wt_msg "$(watchlist_groups "$svc" "$v" 2>&1)" 12 ;;
       *) return 0 ;;
     esac
   done
