@@ -357,6 +357,104 @@ stats_gaps() {
   cat "$STATS_DIR"/gaps-* | awk -F'\t' '$1=="shape" {print $2 "\t" $3}' | sort -u | cut -f1 | sort | uniq -c | sort -rn | awk '{printf "  %-6s %s aircraft\n", $2, $1} END {if (!NR) print "  none: every type code seen had its own silhouette"}' | head -40
 }
 
+# ---- lot 3, measured first (1.4, the owner, 14 December 2026: "fait le compteur qu'on figure quoi"): how many of
+# the aircraft on plane-alert-db's watch list this antenna really hears. Nothing new is collected: the day files
+# (seen-YYYY-MM-DD) already hold every address heard anywhere in range, thirty days of them, so the count is read
+# from what is there, at once. The list (17,659 aircraft on 14 December 2026, ODbL 1.0, updated every few days) is
+# downloaded from GitHub into the caller's cache and kept seven days. Nothing is sent anywhere, nothing is posted:
+# it is what the owner chooses the categories from.
+STATS_WATCHLIST_URL="https://raw.githubusercontent.com/sdr-enthusiasts/plane-alert-db/main/plane-alert-db.csv"
+STATS_WATCHLIST_DAYS=7
+stats_watchlist_file() {   # the list, downloaded again when it is older than a week; prints its path, or fails
+  local f="${ZB_WATCHLIST_FILE:-${XDG_CACHE_HOME:-$HOME/.cache}/zenithboard/plane-alert-db.csv}"
+  if [ -z "${ZB_WATCHLIST_FILE:-}" ] && { [ ! -s "$f" ] || [ -n "$(find "$f" -mtime +"$STATS_WATCHLIST_DAYS" 2>/dev/null)" ]; }; then
+    mkdir -p "${f%/*}" || return 1
+    if curl -fsSL --max-time 60 -o "$f.tmp" "$STATS_WATCHLIST_URL" && head -1 "$f.tmp" | grep -q '^\$ICAO,'; then
+      mv "$f.tmp" "$f"
+    else
+      rm -f "$f.tmp"
+      [ -s "$f" ] || { echo "Could not download the watch list from GitHub (needs internet on the Pi)." >&2; return 1; }
+      echo "(GitHub could not be reached: the list downloaded on $(date -r "$f" '+%d %B %Y') is used.)" >&2
+    fi
+  fi
+  [ -s "$f" ] && echo "$f"
+}
+stats_watchlist() {   # stats_watchlist [CATEGORY]: per category, how many listed aircraft were heard; with a name, which
+  local days list
+  ! stats_unreadable watchlist || return 1
+  days=$(ls "$STATS_DIR"/seen-????-??-?? 2>/dev/null | wc -l)
+  [ "$days" -gt 0 ] || { echo "Nothing heard yet. Statistics are $(stats_state); the first sample comes on the next quarter hour."; return 1; }
+  list=$(stats_watchlist_file) || return 1
+  python3 - "$list" "$STATS_DIR" "${1:-}" <<'PY'
+import csv, glob, os, sys
+listfile, out, want = sys.argv[1], sys.argv[2], sys.argv[3].strip().lower()
+# The list's columns, by their heading ($ICAO, $Registration, $Operator, $Type, $ICAO Type, #CMPG, ..., Category)
+with open(listfile, encoding="utf-8", newline="") as fh:
+    rows = list(csv.reader(fh))
+head = [h.lstrip("$#").strip().lower() for h in rows[0]]
+col = {k: head.index(k) for k in ("icao", "registration", "operator", "type", "cmpg", "category") if k in head}
+if "icao" not in col or "category" not in col:
+    sys.exit("The watch list's columns are not the ones expected: " + ",".join(rows[0][:10]))
+listed = {}
+for r in rows[1:]:
+    if len(r) > max(col.values()):
+        h = r[col["icao"]].strip().lower()
+        if len(h) == 6:
+            listed[h] = {k: r[i].strip() for k, i in col.items()}
+days = {}                                   # hex -> the days it was heard
+files = sorted(glob.glob(os.path.join(out, "seen-????-??-??")))
+for f in files:
+    d = os.path.basename(f)[5:]
+    with open(f) as fh:
+        for line in fh:
+            h = line.strip().lower()
+            if h in listed:
+                days.setdefault(h, set()).add(d)
+group = {"Mil": "military", "Gov": "government", "Pol": "police", "Civ": "civil"}
+first, last = os.path.basename(files[0])[5:], os.path.basename(files[-1])[5:]
+total = sum(1 for _ in listed)
+print("Watch list against what this antenna heard, anywhere in range: %d day(s), %s to %s" % (len(files), first, last))
+print("The list: plane-alert-db, %d aircraft (ODbL 1.0, github.com/sdr-enthusiasts/plane-alert-db)" % total)
+print()
+if want:
+    hits = sorted((h for h in days if listed[h]["category"].lower() == want), key=lambda h: (-len(days[h]), h))
+    if not hits:
+        print("No aircraft of the category \"%s\" heard. The names are those of the list above (zenithboard stats watchlist)." % sys.argv[3])
+        sys.exit(0)
+    print("%s: %d aircraft heard" % (listed[hits[0]]["category"], len(hits)))
+    for h in hits:
+        a = listed[h]
+        print("  %-8s %-10s %-34s %-24s %2d day(s), last %s" % (h, a.get("registration", "")[:10], a.get("operator", "")[:34],
+                                                                 a.get("type", "")[:24], len(days[h]), max(days[h])))
+    sys.exit(0)
+per_day = {}
+for h, ds in days.items():
+    for d in ds:
+        per_day[d] = per_day.get(d, 0) + 1
+counts = sorted(per_day.get(os.path.basename(f)[5:], 0) for f in files)
+print("Listed aircraft heard: %d distinct; on a day, %d at the median, %d at most" %
+      (len(days), counts[len(counts) // 2], counts[-1]))
+by_group = {}
+for h in days:
+    g = group.get(listed[h].get("cmpg", ""), listed[h].get("cmpg", "") or "other")
+    by_group[g] = by_group.get(g, 0) + 1
+print("  " + ", ".join("%s %d" % (g, n) for g, n in sorted(by_group.items(), key=lambda x: -x[1])) if by_group else "  none")
+print()
+print("By category (distinct aircraft; on how many of the %d days at least one was heard):" % len(files))
+cats = {}
+for h, ds in days.items():
+    c = listed[h]["category"] or "(none)"
+    n, dd = cats.get(c, (0, set()))
+    cats[c] = (n + 1, dd | ds)
+for c, (n, dd) in sorted(cats.items(), key=lambda x: (-x[1][0], x[0])):
+    print("  %-32s %4d aircraft   %2d day(s)" % (c[:32], n, len(dd)))
+if not cats:
+    print("  none: no aircraft of the list was heard")
+print()
+print("Which ones: zenithboard stats watchlist \"CATEGORY\"   (for example \"Other Air Forces\")")
+PY
+}
+
 # Thirty days of lines, thirty day files. Timestamps are YYYY-MM-DD HH:MM, which compare correctly as text.
 stats_prune() {
   local cut tmp f d

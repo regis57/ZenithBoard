@@ -249,6 +249,36 @@ out=$(stats_gaps)
 check "gaps: an empty day says none under both"       'printf "%s" "$out" | grep -q "none: every callsign seen had its airline name" && printf "%s" "$out" | grep -q "none: every type code seen had its own silhouette"'
 rm -f "$STATS_DIR"/gaps-*
 
+# ---- lot 3, measured first (1.4): the watch list against the day files already kept, nothing new collected
+cat > "$t/pad.csv" <<'L'
+$ICAO,$Registration,$Operator,$Type,$ICAO Type,#CMPG,$Tag 1,$#Tag 2,$#Tag 3,Category,$#Link
+3b7541,F-RAFA,French Air Force,Airbus A330 MRTT,A332,Mil,Tanker,Phénix,,Other Air Forces,https://x
+3b75c2,F-RARF,French Air Force,Dassault Falcon 7X,FA7X,Mil,VIP,,,Other Air Forces,https://x
+3c4b26,D-HBPA,Bundespolizei,Airbus H135,EC35,Pol,Police,,,Police Forces,https://x
+4b1805,HB-JRA,"Swiss Government, Bern",Dassault Falcon 900,F900,Gov,,,,Governments,https://x
+ae1234,05-0001,USAF,C-17A,C17,Mil,,,,USAF,https://x
+L
+export ZB_WATCHLIST_FILE="$t/pad.csv"
+mkdir -p "$t/seen-saved"; for f in "$STATS_DIR"/seen-*; do [ -f "$f" ] && mv "$f" "$t/seen-saved/"; done
+printf '3b7541\n3c4b26\n4ca123\n' > "$STATS_DIR/seen-2026-12-01"
+printf '3B7541\n3b75c2\n' > "$STATS_DIR/seen-2026-12-02"
+printf '4ca999\n' > "$STATS_DIR/seen-2026-12-03"
+out=$(stats_watchlist)
+check "watchlist: the days and the list are named, with its licence" 'printf "%s" "$out" | grep -q "3 day(s), 2026-12-01 to 2026-12-03" && printf "%s" "$out" | grep -q "plane-alert-db, 5 aircraft (ODbL 1.0"'
+check "watchlist: distinct aircraft, per day at the median and most" 'printf "%s" "$out" | grep -q "Listed aircraft heard: 3 distinct; on a day, 2 at the median, 2 at most"'
+check "watchlist: by group and by category, with the days"          'printf "%s" "$out" | grep -q "military 2, police 1" && printf "%s" "$out" | grep -Eq "Other Air Forces +2 aircraft +2 day" && printf "%s" "$out" | grep -Eq "Police Forces +1 aircraft +1 day"'
+check "watchlist: what was never heard is not counted"               '! printf "%s" "$out" | grep -q "Governments\|USAF"'
+out=$(stats_watchlist "other air forces")
+check "watchlist CATEGORY: which aircraft, most days first"          'printf "%s\n" "$out" | grep -A1 "Other Air Forces: 2 aircraft heard" | grep -q "3b7541 *F-RAFA *French Air Force .* 2 day(s), last 2026-12-02"'
+out=$(stats_watchlist "Governments")
+check "watchlist CATEGORY not heard: said so"                         'printf "%s" "$out" | grep -q "No aircraft of the category \"Governments\" heard"'
+rm -f "$STATS_DIR"/seen-*
+out=$(stats_watchlist)
+check "watchlist: no day file yet, said so"                           'printf "%s" "$out" | grep -q "Nothing heard yet"'
+for f in "$t/seen-saved"/*; do [ -f "$f" ] && mv "$f" "$STATS_DIR/"; done
+unset ZB_WATCHLIST_FILE
+check "watchlist: the command and its usage"                          'grep -q "watchlist) stats_watchlist \"\${3:-}\"" bin/zenithboard && grep -q "stats \[on|off|status|csv|gaps|watchlist|clear\]" bin/zenithboard'
+
 # ---- off keeps the files, clear empties them
 out=$(stats_off)
 check "off: setting, timer disabled, files kept"  '[ "$(cfg_get STATS)" = 0 ] && grep -q "disable --now zenithboard-stats.timer" "$t/systemctl.log" && [ -f "$STATS_FILE" ] && [ ! -e "$t/sysd/zenithboard-stats.timer" ]'
