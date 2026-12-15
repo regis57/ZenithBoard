@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 — 15 December 2026
+
+- **A CodeQL note fixed** (alert #98, *Unused local variable*, `flightinfo/server.py`): an airport of Virtual Radar Server's files whose position could not be read set a longitude nobody read. The position is now kept as one pair. No change of behaviour.
+- Field log: the watch list switched on on the reference Pi (14 December, 21:21; the reduced copy 0640, `root:zenithboard`).
+
 ## 1.4.0 — 14 December 2026
 
 Lot 3 of the Roadmap, measured first: the watch list of remarkable aircraft. **Off by default.**

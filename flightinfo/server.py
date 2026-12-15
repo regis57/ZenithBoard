@@ -27,7 +27,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 CONFIG_FILE = os.environ.get("ZENITHBOARD_CONFIG", "/etc/zenithboard/config.env")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -2022,10 +2022,11 @@ def _vrs_airport(code):
     a = None
     if row and len(row) >= 8:
         try:
-            lat, lon = float(row[6]), float(row[7])
+            pos = float(row[6]), float(row[7])
         except ValueError:
-            lat = lon = None
-        if lat is not None and math.isfinite(lat) and math.isfinite(lon):
+            pos = None
+        if pos is not None and math.isfinite(pos[0]) and math.isfinite(pos[1]):
+            lat, lon = pos
             # Code,Name,ICAO,IATA,Location,CountryISO2,Latitude,Longitude: names with a comma are quoted; the airport
             # is then left out rather than read wrong (none of the European ones checked on 14 December 2026)
             if not any(c.startswith('"') for c in row[:8]):
