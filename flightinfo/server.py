@@ -27,7 +27,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "1.4.1"
+VERSION = "1.4.2"
 CONFIG_FILE = os.environ.get("ZENITHBOARD_CONFIG", "/etc/zenithboard/config.env")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -1411,6 +1411,10 @@ def build_planes(data, lat, lon, radius_km, airlines=None, photo_lookup=None, de
             "hex": ac.get("hex", ""),
             "flight": flight,
             "registration": reg,
+            # 1.4.2 (the owner's post of IAM9002, 17 December 2026): a military serial (MM62243, 54+19, CT-04) has
+            # no prefix to read a country from, so the REG row had no flag; the state the address is allocated to
+            # stands in, as the Telegram message already did.
+            "reg_cc": icao_country(ac.get("hex", "")) or None,
             "type": code,
             "type_name": kind["type_name"],
             "shape": kind["shape"],

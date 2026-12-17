@@ -77,11 +77,11 @@ class SentenceTest(unittest.TestCase):
     def test_the_five_shapes(self):
         nb = "\u00a0"
         self.assertTrue(self.text("factual").startswith("Flight Ryanair #RYR5ZK · Boeing 737-800 · Brussels → Pisa"))
-        self.assertTrue(self.text("story").startswith("A Ryanair Boeing 737-800 bound for Pisa from Brussels has just crossed the sky above Trémery, 10" + nb + "570" + nb + "m up. #RYR5ZK"), self.text("story"))
+        self.assertTrue(self.text("story").startswith("A Ryanair Boeing 737-800 bound for Pisa from Brussels has just crossed the sky above Trémery, 10,570" + nb + "m up. #RYR5ZK"), self.text("story"))
         board = self.text("board").split("\n")
-        self.assertEqual(board[:3], ["\u2708 #RYR5ZK · #EI-ENK", "Brussels \u2192 Pisa", "Boeing 737-800 · 10" + nb + "570" + nb + "m · 720" + nb + "km/h"])
+        self.assertEqual(board[:3], ["\u2708 #RYR5ZK · #EI-ENK", "Brussels \u2192 Pisa", "Boeing 737-800 · 10,570" + nb + "m · 720" + nb + "km/h"])
         self.assertTrue(board[3].startswith("Above Trémery at "))
-        self.assertTrue(self.text("spotter").startswith("#EI-ENK, a Ryanair Boeing 737-800, flying Brussels \u2192 Pisa as #RYR5ZK: 10" + nb + "570" + nb + "m above Trémery at 720" + nb + "km/h."), self.text("spotter"))
+        self.assertTrue(self.text("spotter").startswith("#EI-ENK, a Ryanair Boeing 737-800, flying Brussels \u2192 Pisa as #RYR5ZK: 10,570" + nb + "m above Trémery at 720" + nb + "km/h."), self.text("spotter"))
         self.assertTrue(self.text("lookup").startswith("Look up, Trémery! Ryanair #RYR5ZK is passing 10.6" + nb + "km overhead on its way from Brussels to Pisa."), self.text("lookup"))
 
     def test_never_the_distance_nor_the_direction(self):
@@ -127,19 +127,19 @@ class WordsTest(unittest.TestCase):
     # because "8\u00a0500\u00a0m above Trémery" was read as a distance from Trémery
     def test_airline_with_route(self):
         self.assertEqual(social.post_text(EZY, CFG).split("\n")[0],
-                         "Flight easyJet #EZY1234 · Airbus A320neo · Edinburgh → Saint-Louis · altitude 11\u00a0280\u00a0m · heading east · over Luxembourg")
+                         "Flight easyJet #EZY1234 · Airbus A320neo · Edinburgh → Saint-Louis · altitude 11,280\u00a0m · heading east · over Luxembourg")
 
     def test_starts_with_the_flight_and_ends_above_the_place(self):
         t = social.post_text(EZY, dict(CFG, SOCIAL_AREA="Trémery")).split("\n")[0]
         self.assertTrue(t.startswith("Flight easyJet #EZY1234 · "), t)
-        self.assertTrue(t.endswith(" · altitude 11\u00a0280\u00a0m · heading east · above Trémery"), t)
+        self.assertTrue(t.endswith(" · altitude 11,280\u00a0m · heading east · above Trémery"), t)
 
     def test_unknown_airline_shows_callsign_and_model(self):
-        self.assertEqual(social.post_text(BELUGA, CFG).split("\n")[0], "Flight #BGA113J · Airbus A330-743 Beluga XL · #F-GXLH · altitude 9\u00a0750\u00a0m · heading west · over Luxembourg")
+        self.assertEqual(social.post_text(BELUGA, CFG).split("\n")[0], "Flight #BGA113J · Airbus A330-743 Beluga XL · #F-GXLH · altitude 9,750\u00a0m · heading west · over Luxembourg")
 
     def test_a_registration_used_as_callsign_is_an_aircraft_not_a_flight(self):
         p = dict(BELUGA, flight="FGXLH", type_name="CESSNA 172", type="C172")
-        self.assertEqual(social.post_text(p, dict(CFG, SOCIAL_AREA="Trémery")).split("\n")[0], "Aircraft #F-GXLH · Cessna 172 · altitude 9\u00a0750\u00a0m · heading west · above Trémery")
+        self.assertEqual(social.post_text(p, dict(CFG, SOCIAL_AREA="Trémery")).split("\n")[0], "Aircraft #F-GXLH · Cessna 172 · altitude 9,750\u00a0m · heading west · above Trémery")
 
     def test_only_airline_callsigns_become_hashtags(self):
         self.assertEqual(social.hashtag_callsign("ETD11K"), "#ETD11K")
@@ -154,7 +154,7 @@ class WordsTest(unittest.TestCase):
 
     def test_military_without_callsign(self):
         t = social.post_text(KC135, CFG)
-        self.assertTrue(t.startswith("Military flight · Boeing KC-135R Stratotanker · altitude 7\u00a0620\u00a0m · heading east · over Luxembourg"), t)
+        self.assertTrue(t.startswith("Military flight · Boeing KC-135R Stratotanker · altitude 7,620\u00a0m · heading east · over Luxembourg"), t)
         self.assertIn("#military", t)
         self.assertTrue(social.post_text(dict(KC135, flight="RCH123"), CFG).startswith("Military flight #RCH123 · "))
 
@@ -164,7 +164,7 @@ class WordsTest(unittest.TestCase):
 
     def test_imperial_and_no_area(self):
         c = dict(CFG, UNITS="imperial", SOCIAL_AREA="")
-        self.assertIn("37\u00a0000\u00a0ft", social.post_text(EZY, c))
+        self.assertIn("37,000\u00a0ft", social.post_text(EZY, c))
         self.assertNotIn("over", social.post_text(EZY, c))
 
     def test_text_never_carries_distance_or_bearing(self):
@@ -177,7 +177,7 @@ class WordsTest(unittest.TestCase):
         # rounded DOWN to 50\u00a0km: enough to tell a record, not enough to draw a circle around the antenna
         t = social.post_text(dict(EZY, distance_km=332.4), CFG, why="farthest")
         self.assertTrue(t.startswith("Flight easyJet #EZY1234 · "), t)
-        self.assertIn("· altitude 11\u00a0280\u00a0m · heading east · range record for 30 days: over 300\u00a0km out", t)
+        self.assertIn("· altitude 11,280\u00a0m · heading east · range record for 30 days: over 300\u00a0km out", t)
         self.assertNotIn("332", t)
         # far from overhead: the place is where it was seen from, not what it flew above
         t = social.post_text(dict(EZY, distance_km=332.4), dict(CFG, SOCIAL_AREA="Trémery"), why="farthest").split("\n")[0]
@@ -192,21 +192,21 @@ class WordsTest(unittest.TestCase):
         self.assertEqual(social.area_words({"SOCIAL_AREA": "near Metz"}), "near Metz")
         self.assertEqual(social.area_words({"SOCIAL_AREA": "over the Moselle"}), "over the Moselle")
         self.assertEqual(social.area_words({"SOCIAL_AREA": "  "}), "")
-        self.assertIn("altitude 1\u00a0750\u00a0m · heading east · above Trémery", social.post_text(dict(EZY, alt_ft=5740), dict(CFG, SOCIAL_AREA="Trémery")))
+        self.assertIn("altitude 1,750\u00a0m · heading east · above Trémery", social.post_text(dict(EZY, alt_ft=5740), dict(CFG, SOCIAL_AREA="Trémery")))
 
     def test_the_altitude_never_reads_as_a_distance(self):
         # reported from the first posts: "10\u00a0670\u00a0m over Trémery" read as 10\u00a0km from Trémery
         for p in (EZY, BELUGA, HELI, KC135):
             line = social.post_text(p, dict(CFG, SOCIAL_AREA="Trémery")).split("\n")[0]
-            self.assertRegex(line, r"· altitude [0-9\u00a0]+\u00a0m · heading [a-z-]+ · above Trémery$")
+            self.assertRegex(line, r"· altitude [0-9,]+\u00a0m · heading [a-z-]+ · above Trémery$")
         # and never split across two lines on a phone (0.19.8: "altitude 8" / "600 m")
         self.assertNotRegex(social.post_text(EZY, CFG), r"\d \d|\d m\b")
-        self.assertIn("altitude 37\u00a0000\u00a0ft", social.post_text(EZY, dict(CFG, UNITS="imperial")))
+        self.assertIn("altitude 37,000\u00a0ft", social.post_text(EZY, dict(CFG, UNITS="imperial")))
 
     def test_the_post_stays_inside_300_characters_without_cutting_a_hashtag(self):
         # found in review: a range record with a long credit was 300 characters exactly, and Bluesky's cut at 300
         # turned #ZenithBoard into a clickable #ZenithBo
-        body = "Flight Emirates #UAE225 · Boeing 777-300ER · Dubai → San Francisco · altitude 11\u00a0280\u00a0m · range record for 30 days: over 300\u00a0km out, seen from Trémery"
+        body = "Flight Emirates #UAE225 · Boeing 777-300ER · Dubai → San Francisco · altitude 11,280\u00a0m · range record for 30 days: over 300\u00a0km out, seen from Trémery"
         credit = "Map: EOxCloudless by EOX, © OpenStreetMap"
         t = social.fit_post(body, credit, "#ADSB #military #ZenithBoard")
         self.assertLessEqual(len(t), 300)
@@ -258,7 +258,7 @@ class WordsTest(unittest.TestCase):
         a = social.alt_text(EZY, CFG, trace(20))
         self.assertIn("EZY1234", a); self.assertIn("easyJet", a); self.assertIn("from Edinburgh to Saint-Louis", a)
         self.assertIn("registration G-UZHA", a)
-        self.assertIn("altitude 11\u00a0280\u00a0m", a)
+        self.assertIn("altitude 11,280\u00a0m", a)
         f = social.alt_text(EZY, CFG, trace(20), "flap", {"map_words": "a satellite map", "credit_full": "EOxCloudless 2025"})
         self.assertTrue(f.startswith("Split-flap flight board"), f)
         self.assertIn("Beside it, a satellite map with the aircraft's track", f)
@@ -669,10 +669,10 @@ class PictureTest(unittest.TestCase):
         self.assertEqual(social.units_of({"UNITS": "imperial", "SOCIAL_UNITS": ""}), "imperial")
         self.assertEqual(social.units_of({"SOCIAL_UNITS": "feet"}), "metric")
         t = social.post_text(EZY, dict(CFG, UNITS="metric", SOCIAL_UNITS="imperial"))
-        self.assertIn("altitude 37\u00a0000\u00a0ft", t)
+        self.assertIn("altitude 37,000\u00a0ft", t)
         # 0.55.0: aviation, as pilots count: feet and knots, a range record in nautical miles (never the figure)
         self.assertEqual(social.units_of({"UNITS": "aviation"}), "aviation")
-        self.assertIn("altitude 37\u00a0000\u00a0ft", social.post_text(EZY, dict(CFG, UNITS="aviation")))
+        self.assertIn("altitude 37,000\u00a0ft", social.post_text(EZY, dict(CFG, UNITS="aviation")))
         self.assertEqual(social.speed_words(453, "aviation"), "453\u00a0kt")
         self.assertEqual(social.range_words(332, units="aviation"), "over 175\u00a0NM out")     # 332 km = 179 NM, down to 25
         self.assertEqual(social.range_words(30, units="aviation"), "over 25\u00a0NM out")
@@ -1228,7 +1228,7 @@ class CustomTemplateTest(unittest.TestCase):
     def test_the_template_is_the_post_its_hashtags_after(self):
         self.write("{airline} {flight}[, {from} → {to}] at {altitude}. {why}")
         t = social.post_text(self.RYR, self.C, "rare")
-        self.assertEqual(t.split("\n"), ["Ryanair RYR5ZK, Brussels → Pisa at 10\u00a0570\u00a0m. A rare visitor.", "#EI-ENK #ADSB #avgeek"])
+        self.assertEqual(t.split("\n"), ["Ryanair RYR5ZK, Brussels → Pisa at 10,570\u00a0m. A rare visitor.", "#EI-ENK #ADSB #avgeek"])
 
     def test_a_template_that_places_the_hashtags_gets_them_once(self):
         self.write("{airline} {flight} {hashtags}")
@@ -1645,7 +1645,7 @@ class HeadingByDefaultTest(unittest.TestCase):
 
     def test_it_comes_after_the_altitude_in_the_two_shapes_made_of_parts(self):
         c = self.cfg()
-        self.assertIn(" \u00b7 altitude 11\u00a0280\u00a0m \u00b7 heading east \u00b7 above Trémery", social.post_text(EZY, c, shape="factual"))
+        self.assertIn(" \u00b7 altitude 11,280\u00a0m \u00b7 heading east \u00b7 above Trémery", social.post_text(EZY, c, shape="factual"))
         board = social.post_text(EZY, c, shape="board")
         self.assertTrue(any(line.endswith(" \u00b7 heading east") and "A320" in line for line in board.split("\n")), board)
         for shape in ("story", "spotter", "lookup"):                 # the three sentences are left as they were written
@@ -1704,7 +1704,7 @@ class HeadingByDefaultTest(unittest.TestCase):
         self.addCleanup(os.unlink, fh.name)
         self.addCleanup(setattr, social, "TEMPLATES_FILE", social.TEMPLATES_FILE)
         social.TEMPLATES_FILE = fh.name
-        self.assertEqual(social.post_text(EZY, self.cfg(), shape="custom").split("\n")[0], "EZY1234 seen at 11\u00a0280\u00a0m")
+        self.assertEqual(social.post_text(EZY, self.cfg(), shape="custom").split("\n")[0], "EZY1234 seen at 11,280\u00a0m")
         with open(fh.name, "w", encoding="utf-8") as f2:
             f2.write("{flight}[ {arrow} {heading}]\n")
         self.assertIn("EZY1234 \u2192 east", social.post_text(EZY, self.cfg(), shape="custom"))
@@ -2274,7 +2274,7 @@ class WeeklyTest(unittest.TestCase):
         self.assertLessEqual(len(t2), social.POST_MAX)
         self.assertTrue(t2.startswith("The week above Trémery, 12–18 October: "), "the head always stays")
         self.assertEqual(social_week.messages_words(58_671_951), "58.7 million")
-        self.assertEqual(social_week.messages_words(812_000), "812\u00a0000")
+        self.assertEqual(social_week.messages_words(812_000), "812,000")
         self.assertEqual(social_week.span_words(["2026-09-28", "2026-10-04"]), "28 September – 4 October")
 
     @needs_pil

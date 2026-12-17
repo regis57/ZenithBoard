@@ -957,6 +957,23 @@ class RouteTests(unittest.TestCase):
 
 
 
+class RegistrationCountryTests(unittest.TestCase):
+    """1.4.2: the owner's post of IAM9002 (17 December 2026), an Italian Air Force A319, MM62243: a military serial
+    has no prefix to read a country from, so the wall and the post's picture had no flag on the REG row."""
+
+    def test_the_address_gives_the_country_of_registration(self):
+        data = {"aircraft": [{"hex": "33ffaf", "flight": "IAM9002", "lat": 49.25, "lon": 6.17, "seen_pos": 0,
+                              "alt_baro": 35000, "track": 150, "gs": 441, "r": "MM62243", "t": "A319"}]}
+        planes, _ = server.build_planes(data, 49.25, 6.2, 50, {}, None, False)
+        self.assertEqual(planes[0]["reg_cc"], "IT")
+
+    def test_the_wall_and_the_picture_fall_back_on_it(self):
+        here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+        for f in ("flightinfo/static/app.js", "tools/social-render.js"):
+            with open(os.path.join(here, f), encoding="utf-8") as fh:
+                self.assertIn("Flags.country(p.registration) || p.reg_cc", fh.read(), f)
+
+
 class VrsRouteTests(unittest.TestCase):
     """1.3: Virtual Radar Server's route files as a third opinion (ROUTE_VRS), after the owner's post of FIN9RL on
     14 December 2026: adsbdb had Berlin-Tegel -> Helsinki, hexdb nothing, the VRS files Geneva -> Helsinki."""

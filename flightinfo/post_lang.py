@@ -203,11 +203,12 @@ class Lang(object):
 
     # ---- numbers
     def num(self, n):
-        """A whole number: 11 280 in English (a space that does not break), 11 280 in French, 11.280 in German,
-        1000 but 10.000 in Spanish."""
+        """A whole number: 11,280 in English, 11 280 in French, 11.280 in German, 1000 but 10.000 in Spanish.
+        1.4.2 (the owner's posts of 14 and 17 December 2026: 34,000 ft in one shape, 35 000 ft in the next): English
+        takes its usual comma, as the look-up shape already did."""
         n = int(round(n))
         if self.code == "en":
-            return "{:,}".format(n).replace(",", NBSP)
+            return "{:,}".format(n)
         s = str(abs(n))
         group = self.loc.get("group", NBSP)
         if len(s) > 3 and not (self.loc.get("min_group", 1) == 2 and len(s) == 4):
