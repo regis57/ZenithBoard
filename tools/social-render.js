@@ -164,7 +164,7 @@ function drawWall(g, p, units, clock, flags) {
   }
   wall.text(g, clock, 0, 72, 1);
   if (flags) {
-    const reg = Flags.country(p.registration), made = Flags.origin(p.type_name);
+    const reg = Flags.country(p.registration) || p.reg_cc || null, made = Flags.origin(p.type_name);   // 1.4.2
     const put = (code, yy) => { if (code && yy != null) Flags.draw(code, FLAG_X, yy, (x, y2, v) => wall.put(g, x, y2, v)); };
     put(reg, at.reg); put(made, at.made);
   }

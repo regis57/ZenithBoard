@@ -173,7 +173,7 @@
   // beside the airline, which read as the airline's country), and where it was built, beside the model. A country
   // we have no flag for falls back to its two letters, which is still better than a hole.
   function badges(g, p) {
-    var reg = window.Flags ? Flags.country(p.registration) : null;
+    var reg = window.Flags ? (Flags.country(p.registration) || p.reg_cc || null) : null;   // 1.4.2: MM62243 -> IT
     var made = window.Flags ? Flags.origin(p.type_name) : null;
     function at(code, y) {
       if (!code) return;

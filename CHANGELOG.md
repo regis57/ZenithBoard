@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.2 — 17 December 2026
+
+Two things seen on the watch list's first post (IAM9002, the Italian Air Force's A319 `MM62243`, 17 December 2026, 00:36):
+
+- **The registration's flag for a military serial.** The wall and the post's dot-matrix picture read the country from the registration's prefix; `MM62243`, like `54+19` or `CT-04`, has none, so the `REG` row had no flag. The country the aircraft's ICAO address is allocated to now stands in (`33ffaf`: Italy), as the Telegram message already did. A registration with a known prefix keeps its own.
+- **English thousands with a comma.** The English posts wrote `35 000 ft` in most shapes and `34,000 ft` in the look-up one; English now writes `35,000 ft` everywhere, Telegram's English messages too. The other languages keep their own way.
+
+Update: `cd ~/ZenithBoard && sudo zenithboard update quick`.
+
 ## 1.4.1 — 15 December 2026
 
 - **A CodeQL note fixed** (alert #98, *Unused local variable*, `flightinfo/server.py`): an airport of Virtual Radar Server's files whose position could not be read set a longitude nobody read. The position is now kept as one pair. No change of behaviour.

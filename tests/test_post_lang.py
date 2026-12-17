@@ -49,7 +49,7 @@ class PluralTest(unittest.TestCase):
 class LocaleTest(StandIns):
     def test_numbers(self):
         g = post_lang.get
-        self.assertEqual(g("en").num(11280), "11\u00a0280", "English as the posts always wrote it")
+        self.assertEqual(g("en").num(11280), "11,280", "English with its comma (1.4.2)")
         self.assertEqual(g("fr").num(11280), "11\u202f280")
         self.assertEqual(g("de").num(11280), "11.280")
         self.assertEqual((g("es").num(1000), g("es").num(10000)), ("1000", "10.000"), "Spanish groups from five figures")
@@ -213,7 +213,7 @@ class EveryLanguageTest(unittest.TestCase):
         self.assertEqual(G("fi").clock(9, 5), "09.05")
         for code in ("en", "fr", "de", "ru", "ja", "ar"):
             self.assertEqual(G(code).clock(13, 50), "13:50", code)
-        self.assertEqual(G("en").unit(10670, "meter"), "10\u00a0670\u00a0m", "English as before")
+        self.assertEqual(G("en").unit(10670, "meter"), "10,670\u00a0m", "English with its comma (1.4.2)")
         self.assertEqual(G("en").unit(839, "kilometer-per-hour", "839"), "839\u00a0km/h")
         self.assertEqual(G("ru").unit(839, "kilometer-per-hour"), "839\u00a0км/ч")
         self.assertEqual(G("uk").unit(839, "kilometer-per-hour"), "839\u00a0км/год")
