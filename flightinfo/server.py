@@ -27,7 +27,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "1.4.2"
+VERSION = "1.4.3"
 CONFIG_FILE = os.environ.get("ZENITHBOARD_CONFIG", "/etc/zenithboard/config.env")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -1664,7 +1664,13 @@ def lookup_photo(hex_code):
 # some flights are missing.
 ROUTE_GAP_S = 1.5                   # at most one request every 1.5 s
 ROUTE_RETRY_S = 60                  # no answer (error, timeout, no internet): try again after 1 min (a flight lasts minutes)
-ROUTE_MISS_RETRY_S = 2 * 3600       # callsign not in the database
+# 1.4.3 (the owner's post of PAL5003, 19 December 2026, and RYR73JA, 0.99.3, whose route adsbdb had half an hour after
+# the post): a callsign no source knows was asked again only after two hours, longer than any passage over the
+# antenna, so a route added a few minutes later never reached the wall. Ten minutes: the same sky costs a handful of
+# requests more, spaced as before, and only for an aircraft still in view (nothing asks for a callsign out of range).
+ROUTE_MISS_RETRY_S = 600            # callsign not in the database
+# Virtual Radar Server's files are read from memory for a day (VRS_FILE_TTL_S): asking again sooner reads the same file.
+VRS_MISS_RETRY_S = 2 * 3600
 ROUTE_TTL_S = 12 * 3600             # a known route is looked up again after 12 h (callsigns get reused)
 CALLSIGN_RE = re.compile(r"^[A-Z]{3}[0-9][0-9A-Z]{0,3}$")      # airline callsigns like DLH4YK; skips registrations and GA
 
@@ -2067,7 +2073,7 @@ def _route3_api(callsign):
         return None, False
 
 
-_routes3 = ThrottledLookup(_route3_api, ROUTE_GAP_S, ROUTE_RETRY_S, ROUTE_MISS_RETRY_S, found_ttl=ROUTE_TTL_S, max_queue=20)
+_routes3 = ThrottledLookup(_route3_api, ROUTE_GAP_S, ROUTE_RETRY_S, VRS_MISS_RETRY_S, found_ttl=ROUTE_TTL_S, max_queue=20)
 
 
 def lookup_route_vrs(callsign):
