@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Run: python3 -m unittest discover -s tests -v"""
+import contextlib
+import io
 import json
 import shutil
 import tempfile
@@ -261,6 +263,45 @@ class RouteMissRetryTests(unittest.TestCase):
         time.sleep(0.2)
         self.assertEqual(len(calls), 2)
         self.assertEqual(ask()["to"]["icao"], "ELLX", "the route found the second time is shown")
+
+
+class LateRouteLogTests(unittest.TestCase):
+    """1.4.4: a route that arrives on a later asking is written in the log, to count what 1.4.3's retry brings."""
+
+    FOUND = ({"from": {"icao": "LFML"}, "to": {"icao": "ELLX"}}, True)
+
+    def logged(self, answers, name="route (adsbdb)"):
+        it = iter(answers)
+        lk = server.ThrottledLookup(lambda key: next(it), gap=0, retry=0.1, miss_retry=0.2, name=name)
+        buf = io.StringIO()
+        with contextlib.redirect_stderr(buf):
+            for _ in answers:
+                lk.get("PAL5003")
+                time.sleep(0.35)                         # past the delay each time: the next get asks again
+        return buf.getvalue()
+
+    def test_a_route_found_after_an_unknown_is_written(self):
+        out = self.logged([(None, True), self.FOUND])
+        self.assertIn("route (adsbdb) PAL5003: found on a later asking, ", out)
+        self.assertIn(" after it was first unknown", out)
+
+    def test_an_answer_found_at_once_is_not_written(self):
+        self.assertEqual(self.logged([self.FOUND]), "")
+
+    def test_a_key_still_unknown_is_not_written(self):
+        self.assertEqual(self.logged([(None, True), (None, True)]), "")
+
+    def test_a_failed_asking_in_between_does_not_forget_the_first_unknown(self):
+        out = self.logged([(None, True), (None, False), self.FOUND])
+        self.assertIn("found on a later asking", out)
+
+    def test_a_lookup_without_a_name_says_nothing(self):
+        self.assertEqual(self.logged([(None, True), self.FOUND], name=None), "")
+
+    def test_the_three_route_sources_have_names_and_the_time_reads_well(self):
+        self.assertEqual([server._routes.name, server._routes2.name, server._routes3.name],
+                         ["route (adsbdb)", "route (hexdb)", "route (VRS)"])
+        self.assertEqual((server._ago(45), server._ago(119), server._ago(660)), ("45 s", "119 s", "11 min"))
 
     def test_a_crashing_fetch_does_not_kill_the_worker(self):
         seen = []
