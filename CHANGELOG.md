@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.4 — 20 December 2026
+
+The count the owner agreed to (*oui*, 20 December 2026, 12:15) before a follow-up under a post is decided: the ten `no route` lines of his log (seven callsigns no source knows, three not airline callsigns) showed no fault, and nothing in the log said whether 1.4.3's ten-minute retry ever finds a route.
+
+- **A route that arrives on a later asking is written in the log.** The wall's lookups for adsbdb, hexdb and Virtual Radar Server now remember when a callsign was first answered "unknown" (a failed asking in between does not forget it); when a later asking finds the route, `zenithboard logs flightinfo` says so: `route (adsbdb) PAL5003: found on a later asking, 11 min after it was first unknown`. To count them: `zenithboard logs flightinfo | grep -c "later asking"`. Nothing else changes: no setting, nothing posted, no new request.
+- New tests: `LateRouteLogTests` (written after an unknown, kept across a failed asking, not written for an answer found at once or a key still unknown or a lookup without a name; the three route lookups named).
+
+Update: `cd ~/ZenithBoard && sudo zenithboard update quick`.
+
 ## 1.4.3 — 20 December 2026
 
 From the owner's post of PAL5003 (Philippine Airlines, 38,000 ft northbound over the Moselle, 19 December 2026, 17:51), which went out with no route, and his answer: *ne vas pas ignorer les vols qui passent si tu connais pas la route*, rather find why it did not show and how to show it later.

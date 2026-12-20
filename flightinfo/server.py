@@ -27,7 +27,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "1.4.3"
+VERSION = "1.4.4"
 CONFIG_FILE = os.environ.get("ZENITHBOARD_CONFIG", "/etc/zenithboard/config.env")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -1454,6 +1454,11 @@ def _finite(obj):
 
 
 # --------------------------------------------------------------------------- slow lookups (photos, routes)
+def _ago(seconds):
+    """45 s, 11 min: how long, for a line of the log (1.4.4)."""
+    return "%d s" % seconds if seconds < 120 else "%d min" % round(seconds / 60.0)
+
+
 class ThrottledLookup(object):
     """Non-blocking cache in front of a slow, rate-limited web service.
 
@@ -1466,9 +1471,11 @@ class ThrottledLookup(object):
                                stored as "not found".
     """
 
-    def __init__(self, fetch, gap, retry, miss_retry, found_ttl=None, max_queue=60, max_entries=1000):
+    def __init__(self, fetch, gap, retry, miss_retry, found_ttl=None, max_queue=60, max_entries=1000, name=None):
         self.fetch, self.gap, self.retry, self.miss_retry, self.found_ttl = fetch, gap, retry, miss_retry, found_ttl
         self.max_entries = max_entries
+        # 1.4.4: a lookup with a name says in the log when a key it had answered "unknown" is found on a later asking
+        self.name = name
         self.cache = {}                     # key -> {"value", "retry_at" (monotonic, None = settled), "queued"}
         self.lock = threading.Lock()
         self.queue = queue.Queue(maxsize=max_queue)
@@ -1489,7 +1496,7 @@ class ThrottledLookup(object):
                 return e["value"]
             value = e["value"] if e else None
             self.cache[key] = {"value": value, "retry_at": now + self.retry, "queued": True,
-                               "state": e.get("state") if e else None}
+                               "state": e.get("state") if e else None, "missed": e.get("missed") if e else None}
             if self.worker is None:
                 self.worker = threading.Thread(target=self._loop, daemon=True)
                 self.worker.start()
@@ -1550,12 +1557,25 @@ class ThrottledLookup(object):
                 retry_at, state = now + self.miss_retry, "unknown"
             else:
                 value, retry_at, state = None, now + self.retry, "failed"
+            late = None
             with self.lock:
+                # 1.4.4: when the key was first answered "unknown", kept until it is found, so that a route arriving on
+                # a later asking (1.4.3 asks again after ten minutes) can be counted in the log
+                old = self.cache.get(key)
+                missed = old.get("missed") if old else None
+                if state == "unknown":
+                    missed = missed or now
+                elif state == "found":
+                    if missed is not None and self.name:
+                        late = "%s %s: found on a later asking, %s after it was first unknown" % (self.name, key, _ago(now - missed))
+                    missed = None
                 # Stored last, so the dict's order is the order of the answers and the oldest come first.
                 self.cache.pop(key, None)
-                self.cache[key] = {"value": value, "retry_at": retry_at, "queued": False, "state": state}
+                self.cache[key] = {"value": value, "retry_at": retry_at, "queued": False, "state": state, "missed": missed}
                 if len(self.cache) > self.max_entries:
                     self._evict(key)
+            if late:
+                print(late, file=sys.stderr, flush=True)
 
     def _evict(self, keep):
         """Drop the oldest settled entries down to 90% of the cap (0.99.14, review B6, W4). The cache used to be
@@ -1781,7 +1801,7 @@ def _route_api(callsign):
         return None, False
 
 
-_routes = ThrottledLookup(_route_api, ROUTE_GAP_S, ROUTE_RETRY_S, ROUTE_MISS_RETRY_S, found_ttl=ROUTE_TTL_S)
+_routes = ThrottledLookup(_route_api, ROUTE_GAP_S, ROUTE_RETRY_S, ROUTE_MISS_RETRY_S, found_ttl=ROUTE_TTL_S, name="route (adsbdb)")
 _airline_names = ThrottledLookup(_airline_api, AIRLINE_GAP_S, AIRLINE_RETRY_S, AIRLINE_MISS_RETRY_S, found_ttl=AIRLINE_TTL_S)
 
 
@@ -1935,7 +1955,7 @@ def _route2_api(callsign):
         return None, False
 
 
-_routes2 = ThrottledLookup(_route2_api, ROUTE_GAP_S, ROUTE_RETRY_S, ROUTE_MISS_RETRY_S, found_ttl=ROUTE_TTL_S, max_queue=20)
+_routes2 = ThrottledLookup(_route2_api, ROUTE_GAP_S, ROUTE_RETRY_S, ROUTE_MISS_RETRY_S, found_ttl=ROUTE_TTL_S, max_queue=20, name="route (hexdb)")
 
 
 def lookup_route_fallback(callsign):
@@ -2073,7 +2093,7 @@ def _route3_api(callsign):
         return None, False
 
 
-_routes3 = ThrottledLookup(_route3_api, ROUTE_GAP_S, ROUTE_RETRY_S, VRS_MISS_RETRY_S, found_ttl=ROUTE_TTL_S, max_queue=20)
+_routes3 = ThrottledLookup(_route3_api, ROUTE_GAP_S, ROUTE_RETRY_S, VRS_MISS_RETRY_S, found_ttl=ROUTE_TTL_S, max_queue=20, name="route (VRS)")
 
 
 def lookup_route_vrs(callsign):
