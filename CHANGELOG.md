@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.3 — 20 December 2026
+
+From the owner's post of PAL5003 (Philippine Airlines, 38,000 ft northbound over the Moselle, 19 December 2026, 17:51), which went out with no route, and his answer: *ne vas pas ignorer les vols qui passent si tu connais pas la route*, rather find why it did not show and how to show it later.
+
+- **A callsign no source knows is asked again every ten minutes while the aircraft is in view** (it was every two hours). Two hours is longer than a passage over the antenna, so a route that adsbdb or hexdb gained a few minutes after the aircraft appeared never reached the wall (RYR73JA, 0.99.3: adsbdb had Charleroi → Turin half an hour after the post). The requests stay spaced one every 1.5 seconds, and only an aircraft in range is ever asked about. Virtual Radar Server's files keep their two hours: they are read from memory for a day, so asking sooner would read the same file. **What it does not do**: PAL5003's log line read `no route: adsbdb did not know the callsign, hexdb did not know the callsign, VRS did not know the callsign`, and the VRS file for PAL, read the same day, has 546 callsigns and not that one: a flight no catalogue holds (a ferry or a special flight is the likely kind, not confirmed). No retry finds a route that is in no database, and a Bluesky post cannot be edited, so a post already sent keeps what it had. The follow-up (a reply under the post, the Telegram message edited) and OpenSky's next-day flights are written in the [Roadmap](docs/wiki/Roadmap.md), the second in lot 4.
+- **Correction of the field log of 20 December.** It said 1.4.2 was on the reference Pi because the PAL5003 post writes *38,000 ft* with a comma. That proves nothing: the look-up shape of post, the one that post has, already wrote the comma before 1.4.2. Which version the Pi runs is not known from that post; the field log now says so.
+- New tests: `RouteMissRetryTests` (the two delays, the VRS one longer and no longer than its files are kept, and a route that arrives on the second asking reaching `checked_route`).
+
+Update: `cd ~/ZenithBoard && sudo zenithboard update quick`.
+
 ## 1.4.2 — 17 December 2026
 
 Two things seen on the watch list's first post (IAM9002, the Italian Air Force's A319 `MM62243`, 17 December 2026, 00:36):

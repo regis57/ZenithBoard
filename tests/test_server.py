@@ -215,6 +215,53 @@ class ThrottledLookupTests(unittest.TestCase):
             full.get(k)
         self.assertIn("queue full", [full.state(k) for k in ("k1", "k2", "k3", "k4")])
 
+
+class RouteMissRetryTests(unittest.TestCase):
+    """1.4.3 (PAL5003, 19 December 2026; RYR73JA, 0.99.3): a callsign no source knows is asked again within a passage."""
+
+    ROUTE = {"from": {"icao": "LFML", "iata": "MRS", "name": "Marseille", "lat": 43.4393, "lon": 5.2214},
+             "to": {"icao": "ELLX", "iata": "LUX", "name": "Luxembourg", "lat": 49.6233, "lon": 6.2044}}
+
+    def test_a_missed_callsign_is_asked_again_in_minutes_not_hours(self):
+        self.assertEqual(server.ROUTE_MISS_RETRY_S, 600)
+        self.assertEqual(server._routes.miss_retry, server.ROUTE_MISS_RETRY_S)
+        self.assertEqual(server._routes2.miss_retry, server.ROUTE_MISS_RETRY_S)
+
+    def test_the_vrs_files_keep_their_own_longer_delay(self):
+        # the files are read from memory for a day: asking sooner would read the same file
+        self.assertEqual(server._routes3.miss_retry, server.VRS_MISS_RETRY_S)
+        self.assertGreater(server.VRS_MISS_RETRY_S, server.ROUTE_MISS_RETRY_S)
+        self.assertLessEqual(server.VRS_MISS_RETRY_S, server.VRS_FILE_TTL_S)
+
+    def test_a_route_added_later_reaches_the_wall(self):
+        calls = []
+        answers = iter([(None, True), (self.ROUTE, True)])
+
+        def fetch(key):
+            calls.append(key)
+            return next(answers)
+
+        lk = server.ThrottledLookup(fetch, gap=0, retry=5, miss_retry=0.5)
+
+        def lookup(flight):
+            return lk.get(flight)
+        lookup.pending, lookup.state = lk.pending, lk.state
+
+        def ask():
+            return server.checked_route("PAL5003", 49.1, 6.2, 0, 450, lookup, None)[0]
+
+        self.assertIsNone(ask())
+        time.sleep(0.2)
+        self.assertEqual(lk.state("PAL5003"), "unknown")
+        self.assertIsNone(ask())
+        time.sleep(0.1)
+        self.assertEqual(len(calls), 1, "not asked again before its delay")
+        time.sleep(0.4)
+        ask()                                           # past the delay: queued again, the old answer served meanwhile
+        time.sleep(0.2)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(ask()["to"]["icao"], "ELLX", "the route found the second time is shown")
+
     def test_a_crashing_fetch_does_not_kill_the_worker(self):
         seen = []
 

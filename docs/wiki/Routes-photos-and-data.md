@@ -73,10 +73,13 @@ Answers are cached, and so are the failures — a missing answer that was not ca
 | Case | Asked again after |
 |---|---|
 | A route was found | 12 hours |
-| The callsign is not in the database | 2 hours |
+| The callsign is not in the database (adsbdb, hexdb) | 10 minutes (2 hours before 1.4.3) |
+| The callsign is not in Virtual Radar Server's files | 2 hours (the files are kept in memory for a day: asking sooner reads the same file) |
 | No answer at all (error, timeout, no internet) | 1 minute |
 
 Twelve hours is not about load. A callsign is reused: today's AF1234 and tomorrow's AF1234 need not be the same route.
+
+**Why ten minutes for a callsign nobody knows (1.4.3).** Two hours is longer than any passage over the antenna, so a route that a database gained a few minutes after the aircraft appeared never reached the wall: RYR73JA (0.99.3) had Charleroi → Turin on adsbdb half an hour after its post. Ten minutes costs a few requests more in a busy sky, spaced as always (one every 1.5 seconds), and only for an aircraft still in view: nothing asks for a callsign that is out of range. It cannot help a flight that no catalogue holds, such as PAL5003 on 19 December 2026, a Philippine Airlines flight that adsbdb, hexdb and Virtual Radar Server all said they did not know. A Bluesky post cannot be edited, so a post already sent keeps the route it had.
 
 **A very busy sky (0.99.14).** At most 60 lookups wait their turn (20 for hexdb's second opinion). One more is not asked yet and not counted as a failure: it is asked on the wall's first pass after the next request leaves, once the queue has room, rather than a minute later as if the service had not answered. The answers kept are capped at 1000 per service; when the cap is passed, the oldest answers are forgotten down to 900 (asked again if that aircraft comes back), never a lookup still waiting for its answer. Until 0.99.14 the whole cache was emptied at once, lookups still waiting included, which were then asked a second time.
 
