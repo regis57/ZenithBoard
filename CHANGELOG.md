@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.5 — 21 December 2026
+
+From the owner's Telegram message of **LY841** (20 December 2026, 22:42): El Al, an Airbus A300-600 registered T7-LEAH, northbound over Trémery at 7,320 m, shown *Tel Aviv → New York*. An A300-600 does not fly that non-stop; the owner suspected a stop at Brussels or Amsterdam. Virtual Radar Server's El Al file, read on 21 December, has `ELY841 LLBG-EBLG-KJFK` (and `ELY842 KJFK-EBLG-LLBG` back): **a stop at Liège**, the cargo hub. adsbdb, asked first, gives a flight's two ends only, and its route passed the check, so the files were never read. (The San Marino flag beside T7-LEAH is right: T7- is San Marino's register, the aircraft's address `50054f` is in its block too; the flag is the registration's country, never the airline's.)
+
+- **With `ROUTE_VRS` on, the leg being flown is shown when the files know a stop.** The files are now read for a route that adsbdb or hexdb found too; when they hold the same two ends with stops between, the leg the aircraft can really be on (the same strict check) replaces the two ends: *Tel Aviv → Liège*. The ticket number adsbdb gave (LY841) is kept. Other ends, a direct route or no leg the aircraft can be on leave the route as it was. With `ROUTE_VRS` off nothing changes.
+- **More of the files are kept in memory**: read for nearly every airline now, 24 files at most and 4 MB in all (six before). Still nothing of the flight leaves the Pi for them: GitHub sees which airline's file is asked.
+- Which source gave LY841's route is not in the paste (adsbdb could not be reached from the session); the owner's `zenithboard logs telegram | grep LY841` would say.
+- Tests: `VrsStopoverTests` (LY841's leg to Liège and its ticket number kept, nothing changed with the setting off, for a direct route or other ends, or when no leg fits; the cache bounded by count and size); the 1.3 test that said the files are never read when adsbdb's route fits now says they are read and the route stays.
+
+Update: `cd ~/ZenithBoard && sudo zenithboard update quick`.
+
 ## 1.4.4 — 20 December 2026
 
 The count the owner agreed to (*oui*, 20 December 2026, 12:15) before a follow-up under a post is decided: the ten `no route` lines of his log (seven callsigns no source knows, three not airline callsigns) showed no fault, and nothing in the log said whether 1.4.3's ten-minute retry ever finds a route.

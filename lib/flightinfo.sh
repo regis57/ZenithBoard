@@ -88,11 +88,12 @@ wall_airlines_set() {   # wall_airlines_set 1|0
   else echo "Airline names by callsign are OFF: no three-letter code is sent to the internet for a name."; fi
 }
 # 1.3 (the owner's post of FIN9RL, 14 December 2026, a charter neither adsbdb nor hexdb knew): a third opinion on routes,
-# the files Virtual Radar Server's users keep on GitHub (CC0), asked only when the first two have nothing this flight
-# can be on. Off by default.
+# the files Virtual Radar Server's users keep on GitHub (CC0), asked when the first two have nothing this flight can be
+# on. Since 1.4.5 (LY841, Tel Aviv -> Liège -> New York shown Tel Aviv -> New York) also for a stop between the two
+# ends adsbdb or hexdb give. Off by default.
 wall_route_vrs_set() {   # wall_route_vrs_set 1|0
   cfg_set ROUTE_VRS "$1"; restart_flightinfo
-  if [ "$1" = 1 ]; then echo "Third opinion on routes (Virtual Radar Server's files) is ON: when adsbdb and hexdb have no route this flight can be on, the callsign's airline file is read from GitHub. The wall reloads by itself."
+  if [ "$1" = 1 ]; then echo "Third opinion on routes (Virtual Radar Server's files) is ON: the callsign's airline file is read from GitHub when adsbdb and hexdb have no route this flight can be on, and for a stop between the two airports they give (the leg being flown is shown). The wall reloads by itself."
   else echo "Third opinion on routes is OFF: routes come from adsbdb and hexdb alone."; fi
 }
 # 1.2 (asked by the owner, 26 October 2026): the wall says an emergency squawk (7500, 7600, 7700) heard anywhere in the

@@ -1147,13 +1147,13 @@ class VrsRouteTests(unittest.TestCase):
         planes, _ = server.build_planes(data, 49.25, 6.2, 50, {}, None, False, None, first, None, second, route_third=third)
         self.assertEqual((planes[0]["route"]["from"]["iata"], planes[0]["route"]["to"]["iata"]), ("GVA", "HEL"))
         self.assertIsNone(planes[0]["route_why"])
-        # adsbdb's route fits: the third is never asked
+        # adsbdb's route fits: since 1.4.5 the third is asked for a stop between its two ends (none here), and the route stays
         asked.clear()
         first2 = lambda cs: {"from": gva, "to": hel}
         first2.pending = lambda cs: False
         first2.state = lambda cs: "found"
         planes, _ = server.build_planes(data, 49.25, 6.2, 50, {}, None, False, None, first2, None, second, route_third=third)
-        self.assertEqual((asked, planes[0]["route"]["from"]["iata"]), ([], "GVA"))
+        self.assertEqual((asked, planes[0]["route"]["from"]["iata"]), (["FIN9RL"], "GVA"))
         # all three wrong or unknown: the log says what each answered
         none = lambda cs: None
         none.pending = lambda cs: False
@@ -1178,6 +1178,90 @@ class VrsRouteTests(unittest.TestCase):
         self.assertEqual(server.DEFAULTS["ROUTE_VRS"], "0")
         with open(os.path.join(os.path.dirname(__file__), "..", "lib", "common.sh")) as fh:
             self.assertIn("\nROUTE_VRS=0\n", fh.read())
+
+
+class VrsStopoverTests(unittest.TestCase):
+    """1.4.5: the owner's Telegram message of LY841 (20 December 2026, 22:42), an El Al A300-600 northbound over
+    Tremery shown Tel Aviv -> New York; the VRS files have LLBG-EBLG-KJFK, a stop at Liege."""
+    setUp, tearDown = VrsRouteTests.setUp, VrsRouteTests.tearDown
+    ROUTES = dict(VrsRouteTests.ROUTES)
+    ROUTES.update({
+        "routes/schema-01/E/ELY-all.csv": "Callsign,Code,Number,AirlineCode,AirportCodes\nELY841,ELY,841,ELY,LLBG-EBLG-KJFK\n"
+                                          "ELY843,ELY,843,ELY,LLBG-LGAV\n",
+        "airports/schema-01/L/LL.csv": "Code,Name,ICAO,IATA,Location,CountryISO2,Latitude,Longitude,AltitudeFeet\n"
+                                       "LLBG,Ben Gurion International Airport,LLBG,TLV,Tel Aviv,IL,32.011398,34.886700,135\n",
+        "airports/schema-01/K/KJ.csv": "Code,Name,ICAO,IATA,Location,CountryISO2,Latitude,Longitude,AltitudeFeet\n"
+                                       "KJFK,John F Kennedy International Airport,KJFK,JFK,New York,US,40.639801,-73.778900,13\n",
+    })
+    TLV = {"icao": "LLBG", "iata": "TLV", "name": "Ben Gurion", "city": "Tel Aviv", "lat": 32.0114, "lon": 34.8867}
+    JFK = {"icao": "KJFK", "iata": "JFK", "name": "John F Kennedy", "city": "New York", "lat": 40.6398, "lon": -73.7789}
+    OVER = (49.25, 6.20, 345, 450)                      # over Tremery, northbound, 834 km/h
+
+    def lookups(self, adsbdb_route):
+        first = lambda cs: adsbdb_route
+        first.pending, first.state = (lambda cs: False), (lambda cs: "found" if adsbdb_route else "unknown")
+        third = lambda cs: server._route3_api(cs)[0]
+        third.pending, third.state = (lambda cs: False), (lambda cs: "found")
+        return first, third
+
+    def test_ly841_shows_the_leg_to_liege(self):
+        first, third = self.lookups({"from": self.TLV, "to": self.JFK, "flight_iata": "LY841"})
+        route, waiting, why = server.checked_route("ELY841", *self.OVER, first, None, third)
+        self.assertEqual((route["from"]["iata"], route["to"]["iata"], route["to"]["city"]), ("TLV", "LGG", "Liège"))
+        self.assertEqual(route.get("flight_iata"), "LY841", "the ticket number adsbdb gave is kept")
+        self.assertFalse(waiting)
+        self.assertIsNone(why)
+
+    def test_without_route_vrs_the_two_ends_stay(self):
+        first, _ = self.lookups({"from": self.TLV, "to": self.JFK})
+        route = server.checked_route("ELY841", *self.OVER, first, None, None)[0]
+        self.assertEqual(route["to"]["iata"], "JFK")
+
+    def test_other_ends_or_a_direct_route_are_left_alone(self):
+        # ELY843 is direct in the files; a route whose ends differ from the files' is not changed either
+        for cs, to in (("ELY843", self.JFK), ("ELY841", {"icao": "EGLL", "iata": "LHR", "city": "London", "lat": 51.47, "lon": -0.4543})):
+            first, third = self.lookups({"from": self.TLV, "to": to})
+            route = server.checked_route(cs, *self.OVER, first, None, third)[0]
+            self.assertEqual(route["to"]["iata"], to["iata"], cs)
+
+    def test_no_leg_the_aircraft_can_be_on_keeps_the_route(self):
+        # far out over the Atlantic, westbound: not on Tel Aviv -> Liege, and the second leg is not chosen blindly
+        first, third = self.lookups({"from": self.TLV, "to": self.JFK})
+        legs = [server._leg_of_stopover({"from": self.TLV, "to": self.JFK}, third("ELY841"), 49.25, 6.2, 170, 450)]
+        self.assertEqual((legs[0]["from"]["iata"], legs[0]["to"]["iata"]), ("TLV", "JFK"))
+
+    def test_the_file_cache_is_bounded_by_size_and_count(self):
+        server._vrs_text = self._text
+        saved, opener = dict(server._vrs_files), server.urllib.request.urlopen
+        server._vrs_files.clear()
+        third = server.VRS_BYTES_KEPT // 3
+
+        class Answer(object):
+            def __init__(self, size):
+                self.size = size
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self, n):
+                return b"x" * self.size
+        try:
+            server.urllib.request.urlopen = lambda req, timeout=0: Answer(third)
+            for i in range(5):
+                server._vrs_text("big-%d.csv" % i)
+            self.assertLessEqual(sum(len(t) for _, t in server._vrs_files.values()), server.VRS_BYTES_KEPT)
+            self.assertIn("big-4.csv", server._vrs_files, "the newest file is kept")
+            server.urllib.request.urlopen = lambda req, timeout=0: Answer(10)
+            for i in range(server.VRS_FILES_KEPT + 5):
+                server._vrs_text("small-%d.csv" % i)
+            self.assertLessEqual(len(server._vrs_files), server.VRS_FILES_KEPT)
+        finally:
+            server.urllib.request.urlopen = opener
+            server._vrs_files.clear()
+            server._vrs_files.update(saved)
 
 
 class UatMergeTests(unittest.TestCase):
