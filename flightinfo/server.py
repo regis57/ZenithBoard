@@ -27,7 +27,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "1.4.4"
+VERSION = "1.4.5"
 CONFIG_FILE = os.environ.get("ZENITHBOARD_CONFIG", "/etc/zenithboard/config.env")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -1260,6 +1260,25 @@ def describe_type(ac, types=None):
 
 
 # --------------------------------------------------------------------------- planes
+def _leg_of_stopover(route, legs, lat, lon, track, gs):
+    """1.4.5 (the owner's Telegram message of LY841, 20 December 2026, 22:42: an El Al A300-600 northbound over
+    Trémery shown Tel Aviv -> New York, where the VRS files have LLBG-EBLG-KJFK, a stop at Liège): adsbdb and hexdb
+    give a flight's two ends only. When the VRS files know the same two ends with stops between, the leg the aircraft
+    is really flying replaces them. Anything else, or no leg the aircraft can be on, keeps the route as it was."""
+    if not legs or len(legs) < 2 or not (route.get("from") and route.get("to")):
+        return route
+    if not (_same_airport(route["from"], legs[0]["from"]) and _same_airport(route["to"], legs[-1]["to"])):
+        return route
+    for leg in legs:
+        kept = route_plausible(leg, lat, lon, track, gs, strict=True)
+        if kept:
+            out = dict(kept)
+            if route.get("flight_iata"):
+                out["flight_iata"] = route["flight_iata"]
+            return out
+    return route
+
+
 def checked_route(flight, lat, lon, track, gs, route_lookup, route_fallback, route_third=None):
     """-> (route the aircraft can really be on, or None; True while an answer is still on its way; why there is no
     route, in words for the log, or None). adsbdb first; hexdb's second opinion when adsbdb's answer cannot be this
@@ -1287,6 +1306,8 @@ def checked_route(flight, lat, lon, track, gs, route_lookup, route_fallback, rou
         if not checked and getattr(other, "pending", None) and other.pending(flight):
             waiting = True
             still.append((name, other))
+    if checked and route_third is not None and not asked_third:
+        checked = _leg_of_stopover(checked, route_third(flight), lat, lon, track, gs)
     why = None
     if not checked and route_lookup is not None and waiting:
         # 0.99.4 (the owner's post of EJU81FR, 29 October 2026, 21:27): the service posts after two minutes even
@@ -1978,7 +1999,10 @@ lookup_route_fallback.backlog = lambda: _routes2.backlog()
 # default (ROUTE_VRS). One file per airline (90 kB for Finnair, 250 kB at most), kept as text for a day, a few at once.
 VRS_URL = "https://raw.githubusercontent.com/vradarserver/standing-data/main"
 VRS_FILE_TTL_S = 24 * 3600
-VRS_FILES_KEPT = 6                  # a few airlines' files in memory at once, 1.5 MB at most
+# 1.4.5: the files are read for every airline route when ROUTE_VRS is on (a stop between the two ends adsbdb gives),
+# no longer only when adsbdb has nothing, so more of them are kept, and a total size bounds them, not their number alone
+VRS_FILES_KEPT = 24
+VRS_BYTES_KEPT = 4 << 20
 VRS_NUMBER_RE = re.compile(r"^([A-Z]{3})(\d[A-Z0-9]*)$")
 VRS_AIRPORT_RE = re.compile(r"^[A-Z0-9]{3,4}$")
 _vrs_files = {}                     # path -> (fetched at, text, or None when GitHub has no such file)
@@ -2014,7 +2038,10 @@ def _vrs_text(path):
             raise
         text = None
     with _vrs_lock:
-        if len(_vrs_files) >= VRS_FILES_KEPT and path not in _vrs_files:
+        _vrs_files.pop(path, None)
+        size = len(text or "")
+        while _vrs_files and (len(_vrs_files) >= VRS_FILES_KEPT or
+                              sum(len(t or "") for _, t in _vrs_files.values()) + size > VRS_BYTES_KEPT):
             del _vrs_files[min(_vrs_files, key=lambda k: _vrs_files[k][0])]
         _vrs_files[path] = (now, text)
     return text

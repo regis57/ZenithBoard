@@ -28,7 +28,7 @@ installs them). The social tests draw in a temporary folder of their own, never 
 
 | Test | Covers |
 |---|---|
-| `test_server.py` | Route plausibility, the hexdb second opinion and its cache, the VRS third opinion (1.3: callsigns written as the files write them, a big airline's split files, FIN9RL), the lookup queue and cache when full, what `build_planes` shows, `/api/planes` with a radius or a setting that is not a finite number, `/api/seen` answered on the loopback only and never through a proxy's `X-Forwarded-For` or `Forwarded` (asked of the running server) |
+| `test_server.py` | Route plausibility, the hexdb second opinion and its cache, the VRS third opinion (1.3: callsigns written as the files write them, a big airline's split files, FIN9RL; 1.4.5: LY841's leg to Liège, the files' cache bounded by count and size), the lookup queue and cache when full, what `build_planes` shows, `/api/planes` with a radius or a setting that is not a finite number, `/api/seen` answered on the loopback only and never through a proxy's `X-Forwarded-For` or `Forwarded` (asked of the running server) |
 | `test_aircraft.py` | Reading `aircraft.json`, merging 1090 MHz with UAT |
 | `test_memory.py` | `zenithboard memory` (0.34.0), against a `/proc` and a cgroup tree made in a temporary folder: a service's processes added up (the social service's Python and Node together), PSS when readable and RSS otherwise, the small services counted together, what runs outside the services, the largest processes |
 | `test_places.py` | The region's own list of places (0.27.0), made from real lines of GeoNames' country files (`tools/make_local_places.py`), and the maps naming from it |
