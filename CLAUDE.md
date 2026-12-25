@@ -123,3 +123,21 @@ The list's labels never shown, no one ever named. **Next: lot 4** (the networks)
   (`i18n/<lang>/draft.txt`, the mechanism kept) and published by the owner on 22 October 2026 without a native review; Hindi was
   added at the owner's request on 25 October 2026, also without a native review (Tamil and Urdu wait for one);
   Arabic is right to left.
+
+## Issues opened by people (26 December 2026)
+
+*New issue* offers the help first (troubleshooting table, wiki, zenithboard.app), then two forms in
+`.github/ISSUE_TEMPLATE/`: *Something does not work* (labels `contact`, `support`) and *Suggest an idea* (`contact`,
+`idea`). Only the forms add `contact`: the issue the monthly *Download links* check opens through the API carries none
+and is never counted as a contact. Leave that workflow as it is.
+
+- When a `contact` issue is closed, give it **one cause label** and close it with the commit that removes the cause
+  (`Fixes #N`) whenever there is one: `cause-docs` (the answer was missing, wrong or hard to find: fix the page or the
+  message), `cause-bug` (the software was wrong: fix it with its test), `cause-outside` (a network, a provider or a
+  browser changed: adapt, or say so in Providers), `cause-setup` (the person's own hardware or network: a clearer check
+  or message if one can prevent the next).
+- An idea follows the rule of *After 1.0* above: written under *Waiting for 1.1* and placed in a lot with the owner,
+  never built on the spot.
+- An issue is public. `zenithboard status` prints the position, the domain name and the Wi-Fi network's name, and
+  `zenithboard config` prints `LAT`, `LON` and `DDNS_HOST`: when a paste still shows one, edit it out of the issue and
+  tell the person.

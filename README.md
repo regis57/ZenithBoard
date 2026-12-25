@@ -710,6 +710,8 @@ The processes, the files each one reads and writes, and the timers are set out i
 | Two MLAT clients in `status` | `sudo zenithboard mlat-guard` |
 | `apt update` says the **Flightradar24 repository "is not signed"** (`SHA1 is not considered secure`) | Debian 13 (trixie) rejects the SHA1 signature of FR24's first key. `sudo zenithboard update` installs FR24's 2026 key, **only if its fingerprint is `ED84 3290 A602 4136 85E5 7D43 6F77 03F6 5FA1 BDAF`**, and never turns signature checking off. Then add Flightradar24 again from menu *1 ADS-B → 1 Decoder and networks*. |
 
+**Still stuck?** [Ask for help](https://github.com/regis57/ZenithBoard/issues/new/choose): the form asks for what `zenithboard status` and `zenithboard health` print. That page is public, so remove your position, your domain name and your Wi-Fi network's name first.
+
 ---
 
 ## Known limits
