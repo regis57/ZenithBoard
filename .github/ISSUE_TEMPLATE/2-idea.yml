@@ -1,0 +1,33 @@
+name: Suggest an idea
+description: Something the wall, the posts or the receiver could do.
+title: "[Idea] "
+labels: ["contact", "idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time.
+
+        Before you write, have a look at the **[Roadmap](https://github.com/regis57/ZenithBoard/wiki/Roadmap)**: it says what is planned, and [what is not planned, and why](https://github.com/regis57/ZenithBoard/wiki/Roadmap#not-planned-and-why) (no airline logos, no telemetry, no cloud account, for instance). An item moves up because someone wants it, so an idea already on the list is still worth a line here.
+
+        You can write in English or in French.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like ZenithBoard to do?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What for?
+      description: When would you use it, and what do you do today instead?
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Your setup, if it matters
+      description: For example the Raspberry Pi model, the country, the networks you feed.
+    validations:
+      required: false

@@ -1,0 +1,16 @@
+# The page people see when they press "New issue": help first, then the two forms.
+# The monthly "Download links" check opens its own issue through the API; this file does not touch it.
+blank_issues_enabled: false
+contact_links:
+  - name: Troubleshooting table (start here)
+    url: https://github.com/regis57/ZenithBoard#troubleshooting
+    about: What each message on the wall means, and what to try. Most problems end here.
+  - name: The wiki
+    url: https://github.com/regis57/ZenithBoard/wiki
+    about: Fresh install, reliability and diagnostics, the networks, every command and every setting.
+  - name: zenithboard.app
+    url: https://zenithboard.app/faq/
+    about: New to ADS-B? Range, antenna, Wi-Fi and memory, answered in many languages.
+  - name: Report a security problem privately
+    url: https://github.com/regis57/ZenithBoard/security/advisories/new
+    about: Please not in a public issue. Only the maintainer sees this report.
