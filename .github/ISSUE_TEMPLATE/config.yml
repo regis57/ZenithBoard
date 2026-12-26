@@ -11,6 +11,3 @@ contact_links:
   - name: zenithboard.app
     url: https://zenithboard.app/faq/
     about: New to ADS-B? Range, antenna, Wi-Fi and memory, answered in many languages.
-  - name: Report a security problem privately
-    url: https://github.com/regis57/ZenithBoard/security/advisories/new
-    about: Please not in a public issue. Only the maintainer sees this report.
