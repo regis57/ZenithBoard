@@ -4,9 +4,13 @@ Bug reports and pull requests are both welcome, and a report that something did 
 
 ## Reporting something
 
+**[New issue](https://github.com/regis57/ZenithBoard/issues/new/choose)** (26 December 2026) shows the help first, the troubleshooting table in the README, this wiki and [zenithboard.app](https://zenithboard.app), then two forms: *Something does not work* and *Suggest an idea*. The first asks for the version and for what `zenithboard status` and `zenithboard health` print. An idea is written under *Waiting for 1.1* in the [Roadmap](Roadmap) and placed in a lot with the owner, never built on the spot. A security hole goes through private reporting instead: see [Security](Security).
+
+**An issue is public.** No secret is in what these commands print (the dynamic-DNS token and the Bluesky and Telegram credentials never are), but your whereabouts are: `zenithboard status` prints the position, the domain name and the Wi-Fi network's name, and `zenithboard config` prints `LAT`, `LON` and `DDNS_HOST`. Remove them before sending; when a paste still shows one, it is edited out of the issue.
+
 Useful to include:
 
-* `zenithboard status` and `zenithboard config` (the dynamic-DNS token is not in either — they are safe to paste)
+* `zenithboard status` and `zenithboard config`, with the position, the domain name and the Wi-Fi network's name removed
 * `zenithboard health`, if it is a freeze, a reboot or a network loss
 * Which Pi model, and whether it is on Ethernet or Wi-Fi
 * For a wrong route: the callsign and roughly when
