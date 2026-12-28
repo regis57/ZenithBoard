@@ -76,6 +76,9 @@ The list's labels never shown, no one ever named. **Next: lot 4** (the networks)
    ```
 5. Commit as the owner: `git -c user.name=regis57 -c user.email=8229295+regis57@users.noreply.github.com commit`. GitHub refuses pushes that expose the private e-mail (the owner's setting since 1 November 2026): always this noreply address.
    **No `Co-authored-by`, no "Generated with" lines** — the owner's standing rule.
+   The signature the tool pastes under a pull request is taken off by the workflow *PR description*
+   (`tools/pr_footer.py`): read the description again before merging, and clean an older one with
+   Actions > PR description > Run workflow.
 6. Push, open the PR with `gh api repos/regis57/ZenithBoard/pulls` (body from a file), wait for the five checks
    (CodeQL, analyze python, analyze javascript, test ×2) **and check each one's conclusion is `success`** — 0.27.0
    was merged with CodeQL failing because only "completed" was checked — then squash-merge with
