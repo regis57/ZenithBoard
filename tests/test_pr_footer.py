@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The signature a tool pastes under a pull request is taken off (tools/pr_footer.py, run by the workflow PR
 description), and nothing else of the description moves. GitHub is a stand-in: nothing is read or written there."""
-import contextlib, io, os, sys, unittest
-from unittest import mock
+import contextlib, io, os, sys, unittest, unittest.mock
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import pr_footer  # noqa: E402
@@ -38,8 +37,8 @@ class PrFooter(unittest.TestCase):
             return {"number": 312, "body": f"{TEXT}\n\n---\n{SIGNATURE}"}
 
         out = io.StringIO()
-        with mock.patch.object(pr_footer, "_ask", ask), contextlib.redirect_stdout(out), \
-                mock.patch.dict(os.environ, {"GITHUB_TOKEN": "x", "GITHUB_REPOSITORY": "owner/name"}):
+        with unittest.mock.patch.object(pr_footer, "_ask", ask), contextlib.redirect_stdout(out), \
+                unittest.mock.patch.dict(os.environ, {"GITHUB_TOKEN": "x", "GITHUB_REPOSITORY": "owner/name"}):
             self.assertEqual(pr_footer.main(["--pr", "312", *args]), 0)
         self.assertIn("#312", out.getvalue())
         return written
