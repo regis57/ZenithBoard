@@ -761,6 +761,47 @@ class SlowConnectionTests(unittest.TestCase):
         self.assertTrue(one.startswith(b"HTTP/1.0 200"))
 
 
+class HostileAnswerTests(unittest.TestCase):
+    """1.4.6 (the owner's measure, 28 December 2026): a name from a service held the wall 17 seconds when it held 20,000
+    commas. Names are cut before they are cleaned, the airline regex starts once per run, and an answer is bounded."""
+
+    def quick(self, fn, text):
+        t = time.time()
+        out = fn(text)
+        self.assertLess(time.time() - t, 0.5, "%s took %.2f s" % (fn.__name__, time.time() - t))
+        return out
+
+    def test_twenty_thousand_commas_are_quick(self):
+        self.quick(server.clean_airline_name, "Air" + "," * 20000 + "x")
+        self.quick(server.clean_airline_name, "Air" + ", " * 20000 + "x")
+        self.quick(server.city_of_airport, "X" + " (" * 20000)
+        self.quick(server.city_of_airport, "X" + " ," * 20000)
+
+    def test_the_regex_alone_is_linear_on_a_run_of_commas(self):
+        t = time.time()
+        server._CORP_RE.sub("", "Air" + "," * 20000 + "x")
+        self.assertLess(time.time() - t, 0.5)
+
+    def test_real_names_are_cleaned_as_before(self):
+        for raw, want in (("American Airlines Inc.", "American Airlines"), ("Iberia, S.A.", "Iberia"),
+                          ("Lufthansa Cargo AG", "Lufthansa Cargo"), ("British Airways PLC", "British Airways"),
+                          ("Acme Air Co., Ltd.", "Acme Air"), ("easyJet", "easyJet")):
+            self.assertEqual(server.clean_airline_name(raw), want, raw)
+        self.assertEqual(server.city_of_airport("Turin Airport (Caselle Airport)"), "Turin")
+        self.assertEqual(server.city_of_airport("Frankfurt-Hahn Airport"), "Frankfurt-Hahn")
+
+    def test_a_bracket_left_open_by_the_cut_goes(self):
+        name = "Madrid Airport (" + "Adolfo Suarez Madrid-Barajas " * 6 + ")"
+        self.assertGreater(len(name), server.AIRPORT_NAME_MAX)
+        self.assertEqual(server.city_of_airport(name), "Madrid")
+
+    def test_an_answer_past_its_bound_is_refused(self):
+        import io
+        self.assertEqual(server._json_answer(io.BytesIO(b'{"a": 1}')), {"a": 1})
+        with self.assertRaises(ValueError):
+            server._json_answer(io.BytesIO(b'{"a": "' + b"x" * server.JSON_MAX + b'"}'))
+
+
 class LearnedAirlineTests(unittest.TestCase):
     """0.17.0: a callsign outside the built-in list gets its airline name from the route answer the wall already asks for."""
 
