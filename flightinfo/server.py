@@ -2830,7 +2830,7 @@ class WallServer(ThreadingHTTPServer):
             request.sendall(b"HTTP/1.0 " + status + b"\r\nContent-Type: text/plain\r\nContent-Length: "
                             + str(len(body)).encode() + b"\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n" + body)
         except OSError:
-            pass
+            pass                                 # it left before its refusal: the connection is closed all the same
 
     def verify_request(self, request, client_address):
         if client_allowed(client_address[0], load_config().get("ALLOW_FROM", "private")):

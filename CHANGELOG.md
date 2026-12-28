@@ -14,6 +14,7 @@ The second, close to the first item (exhausting a server with requests):
 - **A body is read by one `Content-Length`.** A request with `Transfer-Encoding`, or with two `Content-Length` headers, gets a 400: should a reverse proxy ever sit in front, the two cannot read one request as two (request smuggling).
 - A visitor who goes away mid-answer (a closed tab, a cut Wi-Fi) no longer prints a traceback in the wall's journal.
 - Tests: `HostileAnswerTests` (20,000 commas or brackets in under half a second, real names cleaned as before, an open bracket, an answer past its bound); `SlowConnectionTests` (a silent connection closed, an address outside `ALLOW_FROM` answered before it sends anything, the cap per address and overall, a slot given back, `Transfer-Encoding` and two lengths refused).
+- Comment only, after the release, nothing changes on the Pi: the empty `except` of `WallServer._refuse` says why nothing is to be done (CodeQL alert #102): a visitor gone before its refusal is written has its connection closed all the same.
 
 Update: `cd ~/ZenithBoard && sudo zenithboard update quick`.
 
