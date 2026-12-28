@@ -661,6 +661,106 @@ class SquawkBannerTests(unittest.TestCase):
         self.assertEqual(get("/api/config", "PRESET_KITCHEN=squawk=1 mode=flap\n")["presets"], {"kitchen": {"squawk": "1", "mode": "flap"}})
 
 
+class SlowConnectionTests(unittest.TestCase):
+    """1.4.6: a connection that never finishes its request is closed, an address outside ALLOW_FROM is refused before
+    anything is read, connections are capped, and a body is read by one Content-Length only."""
+
+    def start(self, allow="private", **limits):
+        import tempfile, threading
+        saved = {n: getattr(server, n) for n in ("CONFIG_FILE", "MAX_CONNECTIONS", "MAX_PER_ADDRESS", "LOOPBACK")}
+        saved_timeout = server.Handler.timeout
+        self.addCleanup(lambda: [setattr(server, n, v) for n, v in saved.items()])
+        self.addCleanup(setattr, server.Handler, "timeout", saved_timeout)
+        with tempfile.NamedTemporaryFile("w", suffix=".env", delete=False) as fh:
+            fh.write("ALLOW_FROM=%s\n" % allow)
+        self.addCleanup(os.unlink, fh.name)
+        server.CONFIG_FILE = fh.name
+        server._cfg_cache.update(mtime=None)
+        self.addCleanup(server._cfg_cache.update, mtime=None)
+        for k, v in limits.items():
+            setattr(server, k, v) if k != "timeout" else setattr(server.Handler, "timeout", v)
+        httpd = server.WallServer(("127.0.0.1", 0), server.Handler)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        self.addCleanup(httpd.server_close)
+        self.addCleanup(httpd.shutdown)
+        return httpd.server_address[1]
+
+    def silent(self, port):
+        import socket
+        s = socket.create_connection(("127.0.0.1", port), timeout=5)
+        s.sendall(b"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\n")          # its headers never end
+        self.addCleanup(s.close)
+        return s
+
+    def raw(self, port, data):
+        import socket
+        s = socket.create_connection(("127.0.0.1", port), timeout=5)
+        self.addCleanup(s.close)
+        if data:
+            s.sendall(data)
+        out = b""
+        while True:
+            try:
+                got = s.recv(4096)
+            except OSError:
+                break
+            if not got:
+                break
+            out += got
+        return out
+
+    def test_the_defaults(self):
+        self.assertEqual((server.Handler.timeout, server.MAX_CONNECTIONS, server.MAX_PER_ADDRESS), (20, 64, 16))
+
+    def test_a_silent_connection_is_closed(self):
+        port = self.start(timeout=0.5)
+        s = self.silent(port)
+        t = time.time()
+        self.assertEqual(s.recv(100), b"", "closed by the wall")
+        self.assertLess(time.time() - t, 4)
+
+    def test_an_address_outside_allow_from_is_answered_before_it_sends_anything(self):
+        port = self.start(allow="10.0.0.0/8")
+        got = self.raw(port, b"")
+        self.assertTrue(got.startswith(b"HTTP/1.0 403"), got[:40])
+        self.assertIn(b"ALLOW_FROM", got)
+
+    def test_one_address_cannot_take_every_connection(self):
+        port = self.start(MAX_PER_ADDRESS=3, LOOPBACK=())
+        for _ in range(3):
+            self.silent(port)
+        time.sleep(0.2)
+        self.assertTrue(self.raw(port, b"").startswith(b"HTTP/1.0 503"))
+
+    def test_the_pi_itself_is_held_only_by_the_overall_cap(self):
+        port = self.start(MAX_PER_ADDRESS=2, MAX_CONNECTIONS=4)
+        for _ in range(3):
+            self.silent(port)
+        time.sleep(0.2)
+        ok = self.raw(port, b"GET /api/health HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n")
+        self.assertTrue(ok.startswith(b"HTTP/1.0 200"), "the loopback is past its per-address count, the overall cap is not reached")
+        self.silent(port)
+        time.sleep(0.2)
+        self.assertTrue(self.raw(port, b"").startswith(b"HTTP/1.0 503"), "four held: the fifth is refused")
+
+    def test_a_slot_comes_back_when_a_connection_ends(self):
+        port = self.start(MAX_PER_ADDRESS=1, LOOPBACK=())
+        for _ in range(3):
+            got = self.raw(port, b"GET /api/health HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n")
+            self.assertTrue(got.startswith(b"HTTP/1.0 200"), got[:40])
+            time.sleep(0.1)
+
+    def test_transfer_encoding_and_two_lengths_are_refused(self):
+        port = self.start()
+        te = self.raw(port, b"POST /console/api/login HTTP/1.1\r\nHost: 127.0.0.1\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n")
+        self.assertTrue(te.startswith(b"HTTP/1.0 400"), te[:40])
+        two = self.raw(port, b"POST /console/api/login HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 2\r\n"
+                             b"Content-Length: 40\r\n\r\n{}")
+        self.assertTrue(two.startswith(b"HTTP/1.0 400"), two[:40])
+        one = self.raw(port, b"GET /api/health HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n")
+        self.assertTrue(one.startswith(b"HTTP/1.0 200"))
+
+
 class LearnedAirlineTests(unittest.TestCase):
     """0.17.0: a callsign outside the built-in list gets its airline name from the route answer the wall already asks for."""
 
