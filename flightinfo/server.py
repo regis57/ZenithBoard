@@ -27,7 +27,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "1.4.5"
+VERSION = "1.4.6"
 CONFIG_FILE = os.environ.get("ZENITHBOARD_CONFIG", "/etc/zenithboard/config.env")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -1115,12 +1115,18 @@ def airline_for(callsign, airlines, lookup=None):
 # its name instead of bare. Kept in memory only (the server writes nowhere), for the life of the process; a route
 # lookup repeats every 12 hours anyway. The built-in list wins when it knows the prefix (its names are the short ones).
 _learned = {"data": {}, "lock": threading.Lock()}
-_CORP_RE = re.compile(r"[\s,]+(INC\.?|LTD\.?|LIMITED|LLC|PLC|S\.?A\.?|GMBH|AG|CO\.?|CORP\.?|CORPORATION|COMPANY)$", re.I)
+# 1.4.6 (the owner's measure, 28 December 2026): "[\s,]+...$" tried again from every comma of a long run, and a name of
+# 20,000 commas held the wall 17 seconds. The look-behind starts a match at the first of a run only, and the name is cut
+# first: an airline's name is never near 80 characters ("Compagnie Nationale Royal Air Maroc" is 35).
+_CORP_RE = re.compile(r"(?<![\s,])[\s,]+(INC\.?|LTD\.?|LIMITED|LLC|PLC|S\.?A\.?|GMBH|AG|CO\.?|CORP\.?|CORPORATION|COMPANY)$", re.I)
+NAME_MAX = 80
+AIRPORT_NAME_MAX = 120          # "Aeropuerto Internacional de la Ciudad de México Licenciado Benito Juárez" is 72
+JSON_MAX = 256 * 1024           # a service's answer: adsbdb's and hexdb's are a few kB
 
 
 def clean_airline_name(name):
     """'American Airlines Inc.' -> 'American Airlines'. The dot font has no accents (format.js drops them)."""
-    name = re.sub(r"\s+", " ", str(name or "")).strip()
+    name = re.sub(r"\s+", " ", str(name or "")[:NAME_MAX]).strip()
     while True:
         short = _CORP_RE.sub("", name).strip()
         if short == name or not short:
@@ -1201,13 +1207,22 @@ def parse_airline_name(data, icao):
     return {"name": name, "iata": iata if re.match(r"^[A-Z0-9]{2}$", iata) else None, "cc": None, "learned": True}
 
 
+def _json_answer(resp):
+    """1.4.6: a service's answer read up to JSON_MAX and no further: an answer of a hundred megabytes, by mistake or
+    not, would otherwise be read whole into the wall's memory."""
+    raw = resp.read(JSON_MAX + 1)
+    if len(raw) > JSON_MAX:
+        raise ValueError("answer larger than %d bytes" % JSON_MAX)
+    return json.loads(raw.decode("utf-8"))
+
+
 def _airline_api(icao):
     """-> (info|None, ok). ok is False when there was no answer."""
     url = "https://api.adsbdb.com/v0/airline/%s" % icao
     try:
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=10) as resp:
-            data = json.load(resp)
+            data = _json_answer(resp)
         return parse_airline_name(data, icao), True
     except urllib.error.HTTPError as exc:
         if exc.code != 404:
@@ -1685,7 +1700,7 @@ def _photo_api(hex_code):
     try:
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=6) as resp:
-            data = json.load(resp)
+            data = _json_answer(resp)
     except Exception:       # network is optional: never break the wall because of photos
         return None, False
     return parse_photo_answer(data)
@@ -1810,7 +1825,7 @@ def _route_api(callsign):
     try:
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=10) as resp:
-            data = json.load(resp)
+            data = _json_answer(resp)
         learn_airline(data)                 # the answer names the airline too: keep it for callsigns of that prefix
         return parse_route(data), True
     except urllib.error.HTTPError as exc:
@@ -1861,7 +1876,7 @@ _airport_lock = threading.Lock()
 def _hexdb_json(path):
     req = urllib.request.Request(HEXDB_URL + path, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=10) as resp:
-        return json.load(resp)
+        return _json_answer(resp)
 
 
 def _hexdb_airport(code):
@@ -1932,7 +1947,11 @@ def city_of_airport(name, lat=None, lon=None):
     """The town an airport's name stands for: 'Turin Airport (Caselle Airport)' -> 'Turin',
     'Brussels South Charleroi Airport' -> 'Charleroi' (with its position), 'Amsterdam Airport Schiphol' -> 'Amsterdam',
     'Frankfurt-Hahn Airport' -> 'Frankfurt-Hahn'."""
-    n = re.sub(r"\s*\([^)]*\)", "", str(name or ""))
+    # 1.4.6: cut first, as the airline's name is (a long run of "(" made the line below slow); a bracket left open by
+    # the cut goes with what it held
+    name = str(name or "")[:AIRPORT_NAME_MAX]
+    n = re.sub(r"\s*\([^)]*\)", "", name)
+    n = re.sub(r"\s*\([^)]*$", "", n)
     n = re.sub(r"\s{2,}", " ", AIRPORT_WORDS_RE.sub("", n)).strip(" -,")
     if not n:
         return str(name or "")
@@ -2180,7 +2199,7 @@ def _aircraft_api(hex_code):
     try:
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=10) as resp:
-            found = parse_aircraft(json.load(resp))
+            found = parse_aircraft(_json_answer(resp))
         return (found or _hexdb_aircraft(hex_code)), True
     except urllib.error.HTTPError as exc:
         if exc.code != 404:
@@ -2562,11 +2581,32 @@ def public_config(cfg):
     }
 
 
+# 1.4.6 (the owner's check against a list of web attacks, 28 December 2026): a connection that sent nothing, or never
+# finished its headers, held a thread for ever; 300 of them held 300 threads, and nothing capped them. The address
+# check ran only once the whole request was in, so a port forwarded by mistake let the internet do the same.
+REQUEST_TIMEOUT_S = 20          # each read or write on a connection; a request comes in well under a second at home
+MAX_CONNECTIONS = 64            # at once, for everyone: tablets, the console, the statistics timer
+MAX_PER_ADDRESS = 16            # at once from one address, so one machine cannot take them all (the Pi itself excepted)
+LOOPBACK = ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "ZenithBoard/" + VERSION
+    timeout = REQUEST_TIMEOUT_S     # StreamRequestHandler sets it on the socket: a silent connection is closed
 
     def log_message(self, fmt, *args):  # keep journald quiet
         pass
+
+    def parse_request(self):
+        """1.4.6: a body is read by its Content-Length alone. Transfer-Encoding, or two Content-Length headers, is how a
+        proxy in front and this server could read one request as two (request smuggling): refused, never guessed."""
+        if not super().parse_request():
+            return False
+        if self.headers.get("Transfer-Encoding") is not None or len(self.headers.get_all("Content-Length") or []) > 1:
+            self.close_connection = True
+            self._send(400, b"Send the body with one Content-Length, not Transfer-Encoding.", "text/plain")
+            return False
+        return True
 
     @staticmethod
     def _header_values(ctype, cache):
@@ -2769,11 +2809,75 @@ _CONSOLE = console.Console()
 
 
 class WallServer(ThreadingHTTPServer):
-    """ThreadingHTTPServer that can also sit on an IPv6 address."""
+    """ThreadingHTTPServer that can also sit on an IPv6 address. 1.4.6: an address outside ALLOW_FROM is answered and
+    closed before anything is read, and connections are capped, overall and per address."""
+    daemon_threads = True
+
     def __init__(self, bind, handler):
         if ":" in bind[0]:
             self.address_family = socket.AF_INET6
+        self._slots = threading.BoundedSemaphore(MAX_CONNECTIONS)
+        self._per = {}
+        self._per_lock = threading.Lock()
         super().__init__(bind, handler)
+
+    @staticmethod
+    def _refuse(request, status, text):
+        """A short answer written straight away, then the connection closed: nothing of the request is read."""
+        body = text.encode("utf-8")
+        try:
+            request.settimeout(2)
+            request.sendall(b"HTTP/1.0 " + status + b"\r\nContent-Type: text/plain\r\nContent-Length: "
+                            + str(len(body)).encode() + b"\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n" + body)
+        except OSError:
+            pass
+
+    def verify_request(self, request, client_address):
+        if client_allowed(client_address[0], load_config().get("ALLOW_FROM", "private")):
+            return True
+        self._refuse(request, b"403 Forbidden", "This wall answers its own network only (ALLOW_FROM).")
+        return False
+
+    def process_request(self, request, client_address):
+        addr = client_address[0]
+        with self._per_lock:
+            mine = self._per.get(addr, 0)
+            busy = addr not in LOOPBACK and mine >= MAX_PER_ADDRESS
+            if not busy:
+                busy = not self._slots.acquire(blocking=False)
+            if not busy:
+                self._per[addr] = mine + 1
+        if busy:
+            self._refuse(request, b"503 Service Unavailable", "Too many connections at once. Try again in a few seconds.")
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self._release(addr)
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._release(client_address[0])
+
+    def handle_error(self, request, client_address):
+        """A visitor who went away mid-answer (a closed tab, a cut Wi-Fi, a connection given up) is not an error of the
+        wall's: no traceback in the journal for it. Anything else is printed as before."""
+        if isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
+            return
+        super().handle_error(request, client_address)
+
+    def _release(self, addr):
+        with self._per_lock:
+            n = self._per.get(addr, 0) - 1
+            if n > 0:
+                self._per[addr] = n
+            else:
+                self._per.pop(addr, None)
+        self._slots.release()
 
 
 def main():
