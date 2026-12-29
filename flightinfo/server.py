@@ -27,7 +27,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "1.5.1"
+VERSION = "1.5.2"
 CONFIG_FILE = os.environ.get("ZENITHBOARD_CONFIG", "/etc/zenithboard/config.env")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -1714,6 +1714,21 @@ def lookup_photo(hex_code):
     return _photos.get(hex_code)
 
 
+PHOTO_PAGE_BACKLOG = 5              # the watch list's page asks for no more than this ahead of the wall's own photos
+
+
+def photo_page(hex_code):
+    """1.5.2: (the aircraft's photo page on Planespotters or None, True while the answer is still to come), for the
+    watch list's page. The wall's own lookup, its cache and its one request every 2 s; a group can hold a hundred
+    aircraft, so they are asked a few at a time and the wall never waits behind them. The page asks again meanwhile."""
+    if _photos.backlog() < PHOTO_PAGE_BACKLOG:
+        _photos.get(hex_code)
+    elif _photos.state(hex_code) is None:
+        return None, True
+    link = (_photos.peek(hex_code) or {}).get("link")
+    return link, link is None and _photos.state(hex_code) in ("waiting", "queue full")
+
+
 # --------------------------------------------------------------------------- routes (adsbdb.com, optional)
 # ADS-B itself never carries the origin or destination, so the route is looked up from the callsign on the free
 # community database adsbdb.com. It is only an indication: a callsign can be reused for another route, and
@@ -2807,6 +2822,7 @@ class Handler(BaseHTTPRequestHandler):
 
 _CONSOLE = console.Console()
 console.COUNTRY = icao_country          # 1.5.0: the watch list's page shows each aircraft's flag
+console.PHOTO_PAGE = photo_page         # 1.5.2: and links each to its photo
 
 
 class WallServer(ThreadingHTTPServer):

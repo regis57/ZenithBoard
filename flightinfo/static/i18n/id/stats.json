@@ -107,6 +107,7 @@
  "Last heard": "Terakhir terdengar",
  "Day by day": "Hari demi hari",
  "None of this group heard in the days kept.": "Tidak ada pesawat kelompok ini yang terdengar dalam hari yang disimpan.",
+ "An underlined callsign opens the aircraft's photo on Planespotters.": "Tanda panggil yang digarisbawahi membuka foto pesawat di Planespotters.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Hanya Anda yang melihat halaman ini: halaman ini memerlukan sesi konsol, dan tidak ada yang dipublikasikan darinya. Sebuah hari menyala ketika pesawat terdengar di mana pun dalam jangkauan, dengan waktu pertama kali terdengar; tidak ada posisi yang disimpan. Pesawat dan operatornya berasal dari plane-alert-db (ODbL 1.0); untuk pemilik pribadi, perusahaan, dan pesawat istimewa, itu adalah pihak yang diduga oleh daftar. Tidak ada yang pernah dipublikasikan: unggahan Bluesky dan pesan Telegram tidak pernah menyebut nama pemilik pribadi.",
  "heard in the days kept": "terdengar dalam hari yang disimpan",
  "in {n} days": "dalam {n} hari",

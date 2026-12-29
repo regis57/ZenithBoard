@@ -107,6 +107,7 @@
  "Last heard": "Pēdējoreiz dzirdēts",
  "Day by day": "Diena pa dienai",
  "None of this group heard in the days kept.": "Glabātajās dienās neviens šīs grupas gaisa kuģis nav dzirdēts.",
+ "An underlined callsign opens the aircraft's photo on Planespotters.": "Pasvītrots izsaukuma signāls atver gaisa kuģa fotoattēlu vietnē Planespotters.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Šo lapu redzat tikai jūs: tai vajag konsoles sesiju, un nekas no tās netiek publicēts. Diena iedegas, kad gaisa kuģis dzirdēts jebkur uztveršanas zonā, ar laiku, kad tas dzirdēts pirmo reizi; neviena atrašanās vieta netiek glabāta. Gaisa kuģi un to ekspluatanti ir no plane-alert-db (ODbL 1.0); privātīpašniekiem, uzņēmumiem un ievērojamiem gaisa kuģiem tas ir tas, ko saraksts pieņem. Nekas no tā nekad netiek publicēts: Bluesky ieraksti un Telegram ziņas nekad nenosauc privātīpašnieku.",
  "heard in the days kept": "dzirdēti glabātajās dienās",
  "in {n} days": "{n} d. laikā",

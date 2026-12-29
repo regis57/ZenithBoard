@@ -107,6 +107,7 @@
  "Last heard": "最後の受信",
  "Day by day": "日ごと",
  "None of this group heard in the days kept.": "保存されている日数のあいだ、このグループの航空機は受信されていません。",
+ "An underlined callsign opens the aircraft's photo on Planespotters.": "下線付きのコールサインを押すと、Planespotters で航空機の写真が開きます。",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "このページを見られるのはあなただけです。コンソールのセッションが必要で、何も投稿されません。航空機が範囲内のどこかで受信された日が点灯し、最初に受信した時刻が付きます。位置は保存されません。航空機とその運航者は plane-alert-db (ODbL 1.0) のものです。個人所有、企業、注目の航空機では、リストが推定する相手です。これらは一切投稿されません。Bluesky の投稿と Telegram のメッセージが個人所有者の名前を出すことはありません。",
  "heard in the days kept": "保存期間中に受信",
  "in {n} days": "{n} 日間で",

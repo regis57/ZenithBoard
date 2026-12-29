@@ -58,6 +58,33 @@ window.ZBI18N.start({ part: "stats" }, function () {
   window.addEventListener("scroll", hideTip, { passive: true });
 
   function name(a) { return a.callsigns.length ? a.callsigns.join(" · ") : a.hex.toUpperCase(); }
+  // 1.5.2 (the owner: "les liens vers les photos des avions en hyperlien des codes de vol"): the page Planespotters gives
+  // for the aircraft's photo, and nowhere else; plain text until it is known, or when there is no photo
+  function photoLink(url) { return /^https:\/\/(www\.)?planespotters\.net\//.test(url || "") ? url : ""; }
+  function label(a) {
+    var url = photoLink(a.photo), n = node(url ? "a" : "span", "who", name(a));
+    if (url) { n.href = url; n.target = "_blank"; n.rel = "noopener noreferrer"; }
+    n.setAttribute("data-hex", a.hex);
+    return n;
+  }
+  function links(d) {                // the photos that came since: only the names change, the rows stay where they are
+    (d.aircraft || []).forEach(function (a) {
+      var old = document.querySelector('#wl span.who[data-hex="' + a.hex + '"]');
+      if (old && photoLink(a.photo)) old.parentNode.replaceChild(label(a), old);
+    });
+  }
+  var asking = 0;
+  function more(group, tries) {      // Planespotters is asked one aircraft every 2 s: read again until all are answered
+    clearTimeout(asking);
+    if (tries <= 0) return;
+    asking = setTimeout(function () {
+      if (document.hidden) { more(group, tries); return; }
+      fetch("/console/api/watchlist?group=" + encodeURIComponent(group), { cache: "no-store", credentials: "same-origin" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (!d || current !== group) return; links(d); if (d.pending) more(group, tries - 1); })
+        .catch(function () { /* the names stay plain text */ });
+    }, 8000);
+  }
   function render(d) {
     var list = $("wl"), axis = $("wl-axis"), days = d.days || [], n = days.length;
     var air = d.aircraft || [], passes = 0, last = null;
@@ -82,7 +109,7 @@ window.ZBI18N.start({ part: "stats" }, function () {
     air.forEach(function (a) {
       var li = node("li", "wl-row"), k = Object.keys(a.seen).length;
       li.appendChild(node("span", "f")).appendChild(flag(a.cc));
-      var who = node("span", "name", name(a));
+      var who = node("span", "name"); who.appendChild(label(a));
       // 1.5.1: who flies it as the list gives it; for private owners, companies and remarkable aircraft, presumed
       var op = a.operator ? (a.presumed ? t("presumed: {who}", { who: a.operator }) : a.operator) : "";
       var more = [a.type, op, a.leaders ? t("may carry its leaders") : ""].filter(Boolean).join(" · ");
@@ -113,7 +140,9 @@ window.ZBI18N.start({ part: "stats" }, function () {
     return GROUPS.indexOf(g) >= 0 ? g : "private";
   }
   function show(id) { ["out", "nolist", "nostats", "dash"].forEach(function (x) { $(x).hidden = x !== id; }); }
+  var current = "";
   function load(group) {
+    current = group; clearTimeout(asking);
     Array.prototype.forEach.call(document.querySelectorAll("#groups button"), function (b) {
       var on = b.getAttribute("data-group") === group;
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
@@ -122,6 +151,7 @@ window.ZBI18N.start({ part: "stats" }, function () {
       if (r.status === 401 || r.status === 404) return { signedOut: true };
       return r.json();
     }).then(function (d) {
+      if (current !== group) return;       // another group was chosen meanwhile
       if (d.signedOut) { $("sub").textContent = t("Signed out."); $("groups").hidden = true; show("out"); return; }
       theme(d.theme);
       if (!d.file) { $("sub").textContent = t("No watch list yet."); show("nolist"); return; }
@@ -131,6 +161,7 @@ window.ZBI18N.start({ part: "stats" }, function () {
       $("sub").textContent = (b ? b.textContent : d.group) + " · " + tn((d.days || []).length, "the last {n} day", "the last {n} days") +
         (d.on ? "" : " · " + t("the watch list is off for the posts"));
       show("dash"); render(d);
+      if (d.pending) more(group, 90);
     }).catch(function (e) { $("sub").textContent = t("Could not read the watch list."); if (window.console) console.error(e); });
   }
   Array.prototype.forEach.call(document.querySelectorAll("#groups button"), function (b) {

@@ -107,6 +107,7 @@
  "Last heard": "Iliyosikika mwisho",
  "Day by day": "Siku kwa siku",
  "None of this group heard in the days kept.": "Hakuna ndege ya kundi hili iliyosikika katika siku zilizohifadhiwa.",
+ "An underlined callsign opens the aircraft's photo on Planespotters.": "Ishara ya wito iliyopigiwa mstari hufungua picha ya ndege kwenye Planespotters.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Ni wewe pekee unayeona ukurasa huu: unahitaji kikao cha koni, na hakuna kinachochapishwa kutoka kwake. Siku huwaka ndege iliposikika popote ndani ya masafa, pamoja na saa iliposikika mara ya kwanza; hakuna mahali panapohifadhiwa. Ndege na waendeshaji wake ni wa plane-alert-db (ODbL 1.0); kwa wamiliki binafsi, makampuni na ndege za kipekee ni yule ambaye orodha inamdhania. Hakuna kati ya haya kinachochapishwa kamwe: machapisho ya Bluesky na jumbe za Telegram kamwe hazitaji mmiliki binafsi.",
  "heard in the days kept": "zilizosikika katika siku zilizohifadhiwa",
  "in {n} days": "katika siku {n}",

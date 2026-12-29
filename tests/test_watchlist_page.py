@@ -113,6 +113,21 @@ class WatchlistPageTests(TempDirs):
         self.assertEqual((got.body["group"], got.body["theme"], got.body["on"], got.body["file"]), ("private", "green", True, True))
         self.assertEqual(got.body["aircraft"][0]["callsigns"], ["FHJOE"])
 
+    def test_each_aircraft_has_its_photo_page_and_none_is_asked_with_photos_off(self):
+        asked, saved = [], console.PHOTO_PAGE
+        self.addCleanup(setattr, console, "PHOTO_PAGE", saved)
+        url = "https://www.planespotters.net/photo/1/x"
+        console.PHOTO_PAGE = lambda h: (asked.append(h), (url, False))[1]
+        got = self.req("/console/api/watchlist", cookie=self.tok).body
+        self.assertEqual((got["aircraft"][0]["photo"], got["pending"], asked), (url, 0, ["a00001"]))
+        console.PHOTO_PAGE = lambda h: (None, True)
+        self.assertEqual(self.req("/console/api/watchlist", cookie=self.tok).body["pending"], 1)
+        console.PHOTO_PAGE = lambda h: asked.append(h)
+        self.CFG = dict(self.CFG, SHOW_PHOTOS="0")
+        got = self.req("/console/api/watchlist", cookie=self.tok).body
+        self.assertNotIn("photo", got["aircraft"][0])
+        self.assertEqual((got["pending"], len(asked)), (0, 1))
+
     def test_outside_the_home_network_nothing_at_all(self):
         self.assertEqual(self.req("/console/watchlist", client="8.8.8.8").code, 403)
         self.assertEqual(self.req("/console/api/watchlist", cookie=self.tok, client="8.8.8.8").code, 403)

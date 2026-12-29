@@ -119,6 +119,7 @@
  "Last heard": "अंतिम बार सुना गया",
  "Day by day": "दिन-ब-दिन",
  "None of this group heard in the days kept.": "रखे गए दिनों में इस समूह का कोई विमान नहीं सुना गया।",
+ "An underlined callsign opens the aircraft's photo on Planespotters.": "रेखांकित कॉलसाइन Planespotters पर विमान की फ़ोटो खोलता है।",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "यह पृष्ठ केवल आप देखते हैं: इसके लिए कंसोल का सत्र चाहिए, और इस पर कुछ भी प्रकाशित नहीं होता। जिस दिन विमान सीमा में कहीं भी सुना गया, वह दिन जलता है, साथ में वह समय जब वह पहली बार सुना गया; कोई स्थिति नहीं रखी जाती। विमान और उन्हें चलाने वाले plane-alert-db (ODbL 1.0) से हैं; निजी मालिकों, कंपनियों और उल्लेखनीय विमानों के लिए यह वह है जिसे सूची संभावित मानती है। इसमें से कुछ भी कभी प्रकाशित नहीं होता: Bluesky पोस्ट और Telegram संदेश कभी किसी निजी मालिक का नाम नहीं लेते।",
  "heard in the days kept": "रखे गए दिनों में सुने गए",
  "in {n} days": {
