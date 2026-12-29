@@ -15,7 +15,7 @@ from test_console import TempDirs   # noqa: E402
 
 TSV = ("3b7541\tstate\t0\tFrench Air Force\n"
        "4b1805\tstate\t1\tSwiss Government\n"
-       "a00001\tprivate\t0\t\n"
+       "a00001\tprivate\t0\tJean Exemple\n"
        "a00002\tprivate\t0\t\n"
        "c00001\tcompany\t0\t\n")
 
@@ -51,13 +51,18 @@ class PassagesTests(unittest.TestCase):
         self.assertEqual(got["days"], ["2026-12-26", "2026-12-27", "2026-12-28"])
         self.assertEqual([a["hex"] for a in got["aircraft"]], ["a00001", "a00002"])
         joe = got["aircraft"][0]
-        self.assertEqual((joe["cc"], joe["type"], joe["callsigns"], joe["operator"]), ("FR", "PC12", ["FHJOE"], ""))
+        self.assertEqual((joe["cc"], joe["type"], joe["callsigns"], joe["operator"], joe["presumed"]), ("FR", "PC12", ["FHJOE"], "Jean Exemple", True))
         self.assertEqual(joe["seen"], {"2026-12-26": ["0912", "FHJOE"], "2026-12-27": ["1730", ""], "2026-12-28": ["0805", "FHJOE"]})
         self.assertEqual(got["groups"], {"state": 1, "rescue": 0, "remarkable": 0, "company": 1, "private": 2})
 
-    def test_the_operator_only_where_it_names_no_one(self):
-        self.assertEqual(self.get("state")["aircraft"][0]["operator"], "French Air Force")
-        self.assertEqual(self.get("company")["aircraft"][0]["operator"], "")
+    def test_the_operator_for_every_group_presumed_where_the_list_presumes(self):
+        # 1.5.1 (the owner, 29 December 2026): the presumed person or organisation on his own page; states and rescue
+        # are their organisation
+        st = self.get("state")["aircraft"][0]
+        self.assertEqual((st["operator"], st["presumed"]), ("French Air Force", False))
+        self.assertEqual(self.get("private")["aircraft"][1]["operator"], "", "nothing in the list, nothing shown")
+        self.assertTrue(self.get("company")["aircraft"][0]["presumed"])
+        self.assertIsNone(self.table.get("a00001", {"private"})["operator"] or None, "never to a post or a message")
 
     def test_nothing_of_a_position_nor_of_the_lists_labels(self):
         text = json.dumps(self.get("private"))

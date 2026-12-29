@@ -163,7 +163,7 @@ html:lang(ar) :is(.sub, .toggle button, h2, .k, figcaption, .rec .k, .tile .v, .
 #wl-empty { color: var(--faint); font-size: 13px; margin: 0; }
 @media (max-width: 620px) {
   .wl-row .name { white-space: normal; }
-  .wl-row .name i { display: block; margin-left: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wl-row .name i { display: block; margin-left: 0; white-space: normal; overflow-wrap: anywhere; }   /* 1.5.1: a presumed owner's name whole, on its own lines */
   .wl-row .strip { grid-column: 1 / -1; }
   .wl-axis { margin-left: 0; }
 }

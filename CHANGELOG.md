@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.1 — 29 December 2026
+
+The owner, looking at 1.5.0's page the same night: *particulier, entreprise, avion remarquable… le modèle c'est bien. La présumée personnalité ou organisation c'est aussi sympa. L'armée et les secours, pas besoin de nom de personne. Une société suffit si applicable.*
+
+- **The watch list's page and `zenithboard stats watchlist GROUP` now show who flies each aircraft, for every group**, with the model as before. For private owners, companies and remarkable aircraft it reads *presumed: …*, who the list presumes; for the armed forces and rescue it is the organisation, as before. On a phone a long name wraps, whole.
+- **To show it, the reduced list on the Pi keeps a private owner's operator too** (1.4 left it out). **Nothing changes in the posts and the Telegram messages**: they read the list through `Table.get`, which never gives a private owner's operator, so no private owner is named there, as before (the test of 1.4 that says so still passes, its fixture now holding the names). The copy on your Pi is read again at the next update, since the watch list is on.
+- The page's note says it, in the 22 languages (two sentences, without a native review).
+- Tests: the reduced copy keeps the names and `get()` hides a private one; the page's answer has the operator and `presumed`; the terminal's group heading says *presumed*.
+
+Update: `cd ~/ZenithBoard && sudo zenithboard update quick`.
+
 ## 1.5.0 — 29 December 2026
 
 Lot 3b, put before lot 4 by the owner the same night: *je veux un bilan des avions privés spéciaux, ... c trop chiant de scroller dans mon telegram*, then *oui développe cette commande, mais génère-moi dans les statistiques [une page] qui reprend visuellement ses passages significatifs, que je peux ouvrir de la console (pas de diffusion)*, and *ne casse pas le responsive et reste cohérent dans la page de statistique*. Lot 4 (the networks) becomes 1.6.

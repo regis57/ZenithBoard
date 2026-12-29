@@ -83,7 +83,9 @@ window.ZBI18N.start({ part: "stats" }, function () {
       var li = node("li", "wl-row"), k = Object.keys(a.seen).length;
       li.appendChild(node("span", "f")).appendChild(flag(a.cc));
       var who = node("span", "name", name(a));
-      var more = [a.type, a.operator, a.leaders ? t("may carry its leaders") : ""].filter(Boolean).join(" · ");
+      // 1.5.1: who flies it as the list gives it; for private owners, companies and remarkable aircraft, presumed
+      var op = a.operator ? (a.presumed ? t("presumed: {who}", { who: a.operator }) : a.operator) : "";
+      var more = [a.type, op, a.leaders ? t("may carry its leaders") : ""].filter(Boolean).join(" · ");
       if (more) who.appendChild(node("i", null, more));
       li.appendChild(who);
       li.appendChild(node("span", "n", tn(k, "{n} day", "{n} days")));

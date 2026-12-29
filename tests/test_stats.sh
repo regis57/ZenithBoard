@@ -283,7 +283,7 @@ $ICAO,$Registration,$Operator,$Type,$ICAO Type,#CMPG,$Tag 1,$#Tag 2,$#Tag 3,Cate
 3c4b26,D-ABCD,Erika Muster,Cessna Citation,C25A,Civ,,,,Vanity Plate,https://x
 L
 out=$(ZB_WATCHLIST_FILE="$t/pad2.csv" stats_watchlist private)
-check "watchlist private: two categories, and no one named"            'printf "%s" "$out" | grep -q "2 aircraft heard, in 2 categories (no operator: it names people)" && printf "%s" "$out" | grep -q "F-HJOE" && ! printf "%s" "$out" | grep -q "Exemple\|Muster"'
+check "watchlist private: two categories, the presumed owner said so"  'printf "%s" "$out" | grep -q "2 aircraft heard, in 2 categories (the operator is who the list presumes)" && printf "%s" "$out" | grep -q "F-HJOE .*Jean Exemple"'
 rm -f "$STATS_DIR"/seen-*
 out=$(stats_watchlist)
 check "watchlist: no day file yet, said so"                           'printf "%s" "$out" | grep -q "Nothing heard yet"'

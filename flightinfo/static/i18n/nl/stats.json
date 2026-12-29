@@ -119,7 +119,7 @@
  "Last heard": "Laatst gehoord",
  "Day by day": "Dag na dag",
  "None of this group heard in the days kept.": "Geen vliegtuig van deze groep gehoord in de bewaarde dagen.",
- "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft are those of plane-alert-db (ODbL 1.0); the operator is shown for states, rescue and remarkable aircraft only, never a company's or a private owner's name.": "Alleen u ziet deze pagina: ze vraagt de sessie van de console, en niets erop wordt gepubliceerd. Een dag licht op wanneer het vliegtuig ergens binnen bereik werd gehoord, met het tijdstip waarop het voor het eerst werd gehoord; er wordt geen positie bewaard. De vliegtuigen zijn die van plane-alert-db (ODbL 1.0); de exploitant staat er alleen bij voor staten, redding en opmerkelijke vliegtuigen, nooit de naam van een bedrijf of een particulier.",
+ "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Alleen u ziet deze pagina: ze vraagt de sessie van de console, en niets erop wordt gepubliceerd. Een dag licht op wanneer het vliegtuig ergens binnen bereik werd gehoord, met het tijdstip waarop het voor het eerst werd gehoord; er wordt geen positie bewaard. De vliegtuigen en wie ze vliegt zijn die van plane-alert-db (ODbL 1.0); bij particulieren, bedrijven en opmerkelijke vliegtuigen is het wie de lijst vermoedt. Niets hiervan wordt ooit gepubliceerd: de Bluesky-berichten en de Telegram-berichten noemen nooit een particulier.",
  "heard in the days kept": "gehoord in de bewaarde dagen",
  "in {n} days": {
   "one": "in {n} dag",
@@ -129,6 +129,7 @@
   "one": "{n} dag",
   "other": "{n} dagen"
  },
+ "presumed: {who}": "vermoedelijk: {who}",
  "may carry its leaders": "vervoert misschien zijn leiders",
  "Heard on {list}": "Gehoord op {list}",
  "Signed out.": "Afgemeld.",

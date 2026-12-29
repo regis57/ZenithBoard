@@ -123,7 +123,7 @@
  "Last heard": "Ultimo sentito",
  "Day by day": "Giorno per giorno",
  "None of this group heard in the days kept.": "Nessun aereo di questo gruppo sentito nei giorni conservati.",
- "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft are those of plane-alert-db (ODbL 1.0); the operator is shown for states, rescue and remarkable aircraft only, never a company's or a private owner's name.": "Solo tu vedi questa pagina: richiede la sessione della console e nulla viene pubblicato. Un giorno è acceso quando l'aereo è stato sentito ovunque nella portata, con l'ora in cui è stato sentito per la prima volta; nessuna posizione viene conservata. Gli aerei sono quelli di plane-alert-db (ODbL 1.0); l'operatore è indicato solo per Stati, soccorso e aerei notevoli, mai il nome di un'azienda o di un privato.",
+ "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Solo tu vedi questa pagina: richiede la sessione della console e nulla viene pubblicato. Un giorno è acceso quando l'aereo è stato sentito ovunque nella portata, con l'ora in cui è stato sentito per la prima volta; nessuna posizione viene conservata. Gli aerei e chi li opera sono quelli di plane-alert-db (ODbL 1.0); per privati, aziende e aerei notevoli è chi la lista presume. Niente di tutto questo viene mai pubblicato: i post su Bluesky e i messaggi Telegram non nominano mai un privato.",
  "heard in the days kept": "sentiti nei giorni conservati",
  "in {n} days": {
   "one": "in {n} giorno",
@@ -135,6 +135,7 @@
   "other": "{n} giorni",
   "many": "{n} giorni"
  },
+ "presumed: {who}": "presunto: {who}",
  "may carry its leaders": "forse trasporta i suoi dirigenti",
  "Heard on {list}": "Sentito il {list}",
  "Signed out.": "Disconnesso.",
