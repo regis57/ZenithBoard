@@ -398,7 +398,7 @@ import watchlist
 with open(listfile, encoding="utf-8", newline="") as fh:
     rows = list(csv.reader(fh))
 head = [h.lstrip("$#").strip().lower() for h in rows[0]]
-col = {k: head.index(k) for k in ("icao", "registration", "operator", "type", "cmpg", "category") if k in head}
+col = {k: head.index(k) for k in ("icao", "registration", "operator", "type", "icao type", "cmpg", "category") if k in head}
 if "icao" not in col or "category" not in col:
     sys.exit("The watch list's columns are not the ones expected: " + ",".join(rows[0][:10]))
 listed = {}
@@ -427,7 +427,7 @@ if want in watchlist.GROUPS:
     by_cat = {}
     for h in days:
         a = listed[h]
-        if watchlist.group_of(a.get("category"), a.get("cmpg")) == want:
+        if watchlist.group_of(a.get("category"), a.get("cmpg"), a.get("operator"), a.get("icao type"), a.get("type")) == want:
             by_cat.setdefault(a.get("category") or "(none)", []).append(h)
     n = sum(len(v) for v in by_cat.values())
     print("The group \"%s\": %d aircraft heard, in %d categor%s%s" % (want, n, len(by_cat), "y" if len(by_cat) == 1 else "ies",
@@ -442,7 +442,7 @@ if want in watchlist.GROUPS:
             print("  %-8s %-10s %-24s %-34s %2d day(s), last %s" % (h, a.get("registration", "")[:10], a.get("type", "")[:24],
                   a.get("operator", "")[:34], len(days[h]), max(days[h])))
     print()
-    print("Day by day, with the time each was first heard: the web console, On this Pi -> Watch list (only for you).")
+    print("Day by day, with the time each was last heard: the web console, On this Pi -> Watch list (only for you).")
     sys.exit(0)
 if want:
     hits = sorted((h for h in days if listed[h]["category"].lower() == want), key=lambda h: (-len(days[h]), h))

@@ -153,8 +153,14 @@ html:lang(ar) :is(.sub, .toggle button, h2, .k, figcaption, .rec .k, .tile .v, .
 .wl { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .wl-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 10px; align-items: center; font-size: 14px; }
 .wl-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
-.wl-row .name a { color: var(--ink); text-decoration-color: var(--on); text-underline-offset: 3px; }   /* 1.5.2: its photo */
+.wl-row .name a { color: var(--ink); text-decoration-color: var(--on); text-underline-offset: 3px; }   /* its photos */
 .wl-row .name a:hover, .wl-row .name a:focus-visible { color: var(--on); }
+.wl-row .calls { display: block; color: var(--muted); font: 12px ui-monospace, Menlo, Consolas, monospace; margin-top: 3px; white-space: normal; }   /* 1.5.3: the callsigns, apart from the airframe */
+.wl-row:has(details[open]) { align-items: start; }
+.wl-row .calls summary { cursor: pointer; width: max-content; padding: 3px 0; }
+.wl-row .calls ul { list-style: none; margin: 4px 0 2px; padding: 0; display: grid; gap: 4px; }
+.wl-row .calls li { display: grid; grid-template-columns: minmax(8ch, max-content) 6ch auto; column-gap: 8px; }
+.wl-row .calls b { color: var(--ink); font-weight: 500; }
 .wl-row .name i { font-style: normal; color: var(--muted); font-size: 12px; margin-left: 8px; }
 .wl-row .n { font: 13px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wl-row .strip { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(var(--wl-days, 30), minmax(0, 1fr)); gap: 2px; margin-top: 5px; }

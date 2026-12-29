@@ -119,8 +119,13 @@
  "Last heard": "Laatst gehoord",
  "Day by day": "Dag na dag",
  "None of this group heard in the days kept.": "Geen vliegtuig van deze groep gehoord in de bewaarde dagen.",
- "An underlined callsign opens the aircraft's photo on Planespotters.": "Een onderstreepte roepnaam opent de foto van het vliegtuig op Planespotters.",
- "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Alleen u ziet deze pagina: ze vraagt de sessie van de console, en niets erop wordt gepubliceerd. Een dag licht op wanneer het vliegtuig ergens binnen bereik werd gehoord, met het tijdstip waarop het voor het eerst werd gehoord; er wordt geen positie bewaard. De vliegtuigen en wie ze vliegt zijn die van plane-alert-db (ODbL 1.0); bij particulieren, bedrijven en opmerkelijke vliegtuigen is het wie de lijst vermoedt. Niets hiervan wordt ooit gepubliceerd: de Bluesky-berichten en de Telegram-berichten noemen nooit een particulier.",
+ "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "Eén regel per vliegtuig: de registratie opent zijn foto's op Planespotters; de roepnamen staan eronder, één per dag. Bij Staten en strijdkrachten staan ook de vliegtuigen die de database van uw ontvanger als militair aanmerkt, zelfs als de lijst ze niet bevat.",
+ "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Alleen u ziet deze pagina: ze vraagt de sessie van de console, en niets erop wordt gepubliceerd. Een dag licht op wanneer het vliegtuig ergens binnen bereik werd gehoord, met het tijdstip waarop het voor het laatst werd gehoord; er wordt geen positie bewaard. De vliegtuigen en wie ze vliegt zijn die van plane-alert-db (ODbL 1.0); bij particulieren, bedrijven en opmerkelijke vliegtuigen is het wie de lijst vermoedt. Niets hiervan wordt ooit gepubliceerd: de Bluesky-berichten en de Telegram-berichten noemen nooit een particulier.",
+ "Callsign: {list}": "Roepnaam: {list}",
+ "{n} callsigns": {
+  "one": "{n} roepnaam",
+  "other": "{n} roepnamen"
+ },
  "heard in the days kept": "gehoord in de bewaarde dagen",
  "in {n} days": {
   "one": "in {n} dag",
@@ -132,6 +137,7 @@
  },
  "presumed: {who}": "vermoedelijk: {who}",
  "may carry its leaders": "vervoert misschien zijn leiders",
+ "military, not on the list": "militair, niet op de lijst",
  "Heard on {list}": "Gehoord op {list}",
  "Signed out.": "Afgemeld.",
  "No watch list yet.": "Nog geen volglijst.",

@@ -48,18 +48,18 @@ class WatchListTest(unittest.TestCase):
         with open(self.out, encoding="utf-8") as fh:
             return [x.rstrip("\n").split("\t") for x in fh if not x.startswith("#")]
 
-    def test_the_reduced_copy_keeps_four_columns_and_none_of_the_labels(self):
+    def test_the_reduced_copy_keeps_five_columns_and_none_of_the_labels(self):
         self.assertEqual(self.n, 10)                         # the address that is not one is left out
         rows = {r[0]: r for r in self.rows()}
-        self.assertEqual(rows["4b7f4c"], ["4b7f4c", "state", "0", "Swiss Air Force"])
+        self.assertEqual(rows["4b7f4c"], ["4b7f4c", "state", "0", "Swiss Air Force", "T-785"])
         self.assertEqual(rows["33ffad"][1:3], ["state", "1"])
         self.assertEqual(rows["150001"][1:3], ["state", "1"])  # the transport of a state's leaders
         self.assertEqual(rows["3c6a01"][1], "rescue")
-        self.assertEqual(rows["00a2e4"][1:], ["company", "0", "Aeronexus"])
+        self.assertEqual(rows["00a2e4"][1:], ["company", "0", "Aeronexus", "ZS-XYZ"])
         # 1.5.1: private owners, and a category not read yet, keep the presumed name for the owner's page
-        self.assertEqual(rows["4241aa"][1:], ["private", "0", "Oleg Someone"])
-        self.assertEqual(rows["a00001"][1:], ["private", "0", "Famous Person"])
-        self.assertEqual(rows["c00001"][1:], ["private", "0", "Someone New"])
+        self.assertEqual(rows["4241aa"][1:], ["private", "0", "Oleg Someone", "VP-BXX"])
+        self.assertEqual(rows["a00001"][1:], ["private", "0", "Famous Person", "N1XX"])
+        self.assertEqual(rows["c00001"][1:], ["private", "0", "Someone New", "C-NEW"])
         for h in ("4241aa", "a00001", "c00001"):             # and the services, which read get(), are given none
             self.assertEqual(social.WATCH.get(h, set(watchlist.GROUPS))["operator"], "")
         self.assertEqual(social.WATCH.get("00a2e4", {"company"})["operator"], "Aeronexus")
@@ -68,6 +68,19 @@ class WatchListTest(unittest.TestCase):
             text = fh.read()
         for word in ("Dictator", "President4Life", "Oligarch", "Gravy", "https", "Elon", "Bizjet", "Don't you know"):
             self.assertNotIn(word, text)
+
+    def test_a_vanity_plate_is_sorted_by_who_flies_it(self):
+        # 1.5.3 (the owner: "un vol easyJet, c'est pas une liste de surveillance")
+        g = watchlist.group_of
+        self.assertIsNone(g("Vanity Plate", "Civ", "Easyjet", "A320", "Airbus A320-214"))
+        self.assertIsNone(g("Vanity Plate", "Civ", "Challenge Airlines", "B744", "Boeing 747"))
+        self.assertEqual(g("Vanity Plate", "Civ", "Deer Jet", "B788", "Boeing 787-BBJ"), "company")
+        self.assertEqual(g("Vanity Plate", "Civ", "Air Hamburg", "E35L", "Embraer Legacy 650"), "company")
+        self.assertEqual(g("Vanity Plate", "Gov", "Federal Aviation Administration", "GLF4", ""), "state")
+        for person in ("Phil Knight", "Private", "", "Someone Unknown"):
+            self.assertEqual(g("Vanity Plate", "Civ", person, "GLF6", ""), "private", "never taken for a company")
+        self.assertEqual(g("Climate Crisis", "Civ", "Royal Jet", "B737", ""), "company", "an airliner type elsewhere stays")
+        self.assertEqual((g("Distinctive", "Mil"), g("Distinctive", "Civ")), ("state", "remarkable"))
 
     def test_every_category_of_the_list_read_on_14_december_has_a_group(self):
         cats = ["USAF", "Other Air Forces", "Toy Soldiers", "Police Forces", "Flying Doctors", "Oxcart", "Distinctive",

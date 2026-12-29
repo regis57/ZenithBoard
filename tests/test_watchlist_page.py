@@ -69,6 +69,18 @@ class PassagesTests(unittest.TestCase):
         for word in ("lat", "lon", "Joe Cool", "Vanity", "4500", "5000"):
             self.assertNotIn(word, text)
 
+    def test_one_entry_per_airframe_by_its_registration_and_the_military_the_list_misses(self):
+        # 1.5.3 (the owner's recording, 29 December 2026)
+        with open(self.tsv, "w") as fh:
+            fh.write("3b7541\tstate\t0\tFrench Air Force\tF-UJCG\n4b1805\tstate\t1\tSwiss Government\n")
+        fleet(self.stats, "2026-12-27", [("3b7541", "CTM2085", "31000", "A332", "A5", "1", "0800"),
+                                         ("ae6d7b", "", "24000", "C30J", "A3", "1", "1010")])
+        self.table = watchlist.Table(self.tsv)
+        got = {a["hex"]: a for a in self.get("state")["aircraft"]}
+        self.assertEqual((got["3b7541"]["reg"], got["3b7541"]["callsigns"], got["3b7541"]["listed"]), ("F-UJCG", ["CTM1024", "CTM2085"], True))
+        self.assertEqual((got["ae6d7b"]["reg"], got["ae6d7b"]["listed"], got["ae6d7b"]["type"]), ("", False, "C30J"))
+        self.assertNotIn("4ca123", got, "not military, not on the list")
+
     def test_an_unknown_group_is_private_and_the_days_are_bounded(self):
         self.assertEqual(self.get("../etc")["group"], "private")
         self.assertEqual(len(watchlist.passages(self.stats, self.table, "private", days=2, today="2026-12-28")["days"]), 2)
@@ -113,21 +125,6 @@ class WatchlistPageTests(TempDirs):
         self.assertEqual((got.body["group"], got.body["theme"], got.body["on"], got.body["file"]), ("private", "green", True, True))
         self.assertEqual(got.body["aircraft"][0]["callsigns"], ["FHJOE"])
 
-    def test_each_aircraft_has_its_photo_page_and_none_is_asked_with_photos_off(self):
-        asked, saved = [], console.PHOTO_PAGE
-        self.addCleanup(setattr, console, "PHOTO_PAGE", saved)
-        url = "https://www.planespotters.net/photo/1/x"
-        console.PHOTO_PAGE = lambda h: (asked.append(h), (url, False))[1]
-        got = self.req("/console/api/watchlist", cookie=self.tok).body
-        self.assertEqual((got["aircraft"][0]["photo"], got["pending"], asked), (url, 0, ["a00001"]))
-        console.PHOTO_PAGE = lambda h: (None, True)
-        self.assertEqual(self.req("/console/api/watchlist", cookie=self.tok).body["pending"], 1)
-        console.PHOTO_PAGE = lambda h: asked.append(h)
-        self.CFG = dict(self.CFG, SHOW_PHOTOS="0")
-        got = self.req("/console/api/watchlist", cookie=self.tok).body
-        self.assertNotIn("photo", got["aircraft"][0])
-        self.assertEqual((got["pending"], len(asked)), (0, 1))
-
     def test_outside_the_home_network_nothing_at_all(self):
         self.assertEqual(self.req("/console/watchlist", client="8.8.8.8").code, 403)
         self.assertEqual(self.req("/console/api/watchlist", cookie=self.tok, client="8.8.8.8").code, 403)
@@ -141,6 +138,7 @@ class WatchlistPageTests(TempDirs):
         js = read("watchlist.js")
         self.assertIn('fetch("/console/api/watchlist?group="', js)
         self.assertIn('credentials: "same-origin"', js)
+        self.assertIn('"photos/reg/"', js)                # 1.5.3: the link is there at once, nothing asked for it
         self.assertNotIn("innerHTML", js, "everything from the list goes in as text")
 
 

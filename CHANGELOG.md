@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.3 — 29 December 2026
+
+From the owner's recording of 1.5.2 on his phone, 09:01 the same day: *les liens vers les photos sont pas forcément consistants ou n'apparaissent pas tout de suite ... un vol easyJet, c'est pas une liste de surveillance ... on ne reporte pas les avions qui sont bien présents dans la base ... il faut pouvoir faire une ségrégation là où il y a des regroupements de numéros de vol*.
+
+- **One row, one airframe.** The heading is the registration; the callsigns are listed apart under it, by day and hour. They were run together and underlined as one, up to thirteen of them.
+- **Every photo link is there at once**, to Planespotters' page of the registration's photos (checked on the site: G-EZUS, 54+19, 08-8194). 1.5.2's lookups, one aircraft every 2 seconds, are gone: nothing is asked before you open a link.
+- **No more ordinary airliners**: the list's *Vanity Plate* category holds G-EZUS for its registration alone. Its airliners are left out, of the page, the posts and the messages; its companies go with the companies, one by one; a name not recognised stays private and is never named in a post.
+- **The armed forces in one place**: the *Distinctive* aircraft of armed forces (AWACS, RC-135, P-8) move from the remarkable aircraft to the states. **The military aircraft the list does not hold** but the receiver's database marks are shown there too, on the page only.
+- **Corrected: the hour is that of the last contact of the day.** The page and the docs of 1.5.0 said the first.
+- The reduced list on the Pi keeps the registration too; it is read again at the update. Five sentences in the 22 languages (without a native review). Rendered at 1280 and 390 px, and in Arabic.
+- Tests: the airframe and the unlisted military aircraft, the vanity plates' sorting; `PhotoPageTests` goes with the lookups.
+
+Update: `cd ~/ZenithBoard && sudo zenithboard update quick`.
+
 ## 1.5.2 — 29 December 2026
 
 The owner: *mets les liens vers les photos des avions en hyperlien des codes de vol / numéro d'airframe sur cette page*.

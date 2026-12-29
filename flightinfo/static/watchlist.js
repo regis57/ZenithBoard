@@ -57,33 +57,32 @@ window.ZBI18N.start({ part: "stats" }, function () {
   function hideTip() { tip.hidden = true; }
   window.addEventListener("scroll", hideTip, { passive: true });
 
-  function name(a) { return a.callsigns.length ? a.callsigns.join(" · ") : a.hex.toUpperCase(); }
-  // 1.5.2 (the owner: "les liens vers les photos des avions en hyperlien des codes de vol"): the page Planespotters gives
-  // for the aircraft's photo, and nowhere else; plain text until it is known, or when there is no photo
-  function photoLink(url) { return /^https:\/\/(www\.)?planespotters\.net\//.test(url || "") ? url : ""; }
+  // 1.5.3 (the owner's recording, 29 December 2026): a row is one airframe, named by its registration, and that alone is
+  // the link; its callsigns are listed apart, by day. The link is Planespotters' own page of the registration's photos (of
+  // the address without one), there at once: 1.5.2 asked its service one aircraft every 2 s, minutes for a long group.
+  function title(a) { return a.reg || a.hex.toUpperCase(); }
+  function photos(a) {
+    return "https://www.planespotters.net/" + (a.reg ? "photos/reg/" + encodeURIComponent(a.reg).replace(/%2B/g, "+") : "hex/" + encodeURIComponent(a.hex.toUpperCase()));
+  }
   function label(a) {
-    var url = photoLink(a.photo), n = node(url ? "a" : "span", "who", name(a));
-    if (url) { n.href = url; n.target = "_blank"; n.rel = "noopener noreferrer"; }
-    n.setAttribute("data-hex", a.hex);
+    var n = node("a", "who", title(a));
+    n.href = photos(a); n.target = "_blank"; n.rel = "noopener noreferrer";
     return n;
   }
-  function links(d) {                // the photos that came since: only the names change, the rows stay where they are
-    (d.aircraft || []).forEach(function (a) {
-      var old = document.querySelector('#wl span.who[data-hex="' + a.hex + '"]');
-      if (old && photoLink(a.photo)) old.parentNode.replaceChild(label(a), old);
+  function plain(s) { return String(s || "").replace(/[^A-Z0-9]/gi, "").toUpperCase(); }
+  function flights(a) {              // the callsigns: one alone is written out, several fold into a list by day
+    var other = a.callsigns.filter(function (c) { return plain(c) !== plain(a.reg); });
+    if (!other.length) return null;
+    if (other.length === 1) return node("span", "calls", t("Callsign: {list}", { list: other[0] }));
+    var d = node("details", "calls"), ul = node("ul");
+    d.appendChild(node("summary", null, tn(other.length, "{n} callsign", "{n} callsigns")));
+    Object.keys(a.seen).sort().reverse().forEach(function (x) {
+      var s = a.seen[x], li = node("li");
+      li.appendChild(node("span", null, day(x, { day: "numeric", month: "short" }))); li.appendChild(node("span", null, hhmm(s[0]) || "–")); li.appendChild(node("b", null, s[1] || "–"));
+      ul.appendChild(li);
     });
-  }
-  var asking = 0;
-  function more(group, tries) {      // Planespotters is asked one aircraft every 2 s: read again until all are answered
-    clearTimeout(asking);
-    if (tries <= 0) return;
-    asking = setTimeout(function () {
-      if (document.hidden) { more(group, tries); return; }
-      fetch("/console/api/watchlist?group=" + encodeURIComponent(group), { cache: "no-store", credentials: "same-origin" })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) { if (!d || current !== group) return; links(d); if (d.pending) more(group, tries - 1); })
-        .catch(function () { /* the names stay plain text */ });
-    }, 8000);
+    d.appendChild(ul);
+    return d;
   }
   function render(d) {
     var list = $("wl"), axis = $("wl-axis"), days = d.days || [], n = days.length;
@@ -93,10 +92,10 @@ window.ZBI18N.start({ part: "stats" }, function () {
     $("t-aircraft-d").textContent = t("heard in the days kept");
     $("t-passes").textContent = String(passes);
     $("t-passes-d").textContent = tn(n, "in {n} day", "in {n} days");
-    $("t-most").textContent = air.length ? name(air[0]) : "–";
+    $("t-most").textContent = air.length ? title(air[0]) : "–";
     $("t-most-d").textContent = air.length ? tn(Object.keys(air[0].seen).length, "{n} day", "{n} days") + (air[0].type ? " · " + air[0].type : "") : "\u00a0";
     $("t-last").textContent = last ? day(last.d, { day: "numeric", month: "short" }) : "–";
-    $("t-last-d").textContent = last ? [hhmm(last.t), name(last.a)].filter(Boolean).join(" · ") : "\u00a0";
+    $("t-last-d").textContent = last ? [hhmm(last.t), title(last.a), plain(last.a.seen[last.d][1]) !== plain(title(last.a)) ? last.a.seen[last.d][1] : ""].filter(Boolean).join(" · ") : "\u00a0";
     document.documentElement.style.setProperty("--wl-days", String(Math.max(1, n)));
     axis.textContent = "";
     if (n) {
@@ -112,8 +111,10 @@ window.ZBI18N.start({ part: "stats" }, function () {
       var who = node("span", "name"); who.appendChild(label(a));
       // 1.5.1: who flies it as the list gives it; for private owners, companies and remarkable aircraft, presumed
       var op = a.operator ? (a.presumed ? t("presumed: {who}", { who: a.operator }) : a.operator) : "";
-      var more = [a.type, op, a.leaders ? t("may carry its leaders") : ""].filter(Boolean).join(" · ");
+      var more = [a.type, op, a.leaders ? t("may carry its leaders") : "", a.listed === false ? t("military, not on the list") : ""].filter(Boolean).join(" · ");
       if (more) who.appendChild(node("i", null, more));
+      var calls = flights(a);
+      if (calls) who.appendChild(calls);
       li.appendChild(who);
       li.appendChild(node("span", "n", tn(k, "{n} day", "{n} days")));
       var strip = node("span", "strip");
@@ -142,7 +143,7 @@ window.ZBI18N.start({ part: "stats" }, function () {
   function show(id) { ["out", "nolist", "nostats", "dash"].forEach(function (x) { $(x).hidden = x !== id; }); }
   var current = "";
   function load(group) {
-    current = group; clearTimeout(asking);
+    current = group;
     Array.prototype.forEach.call(document.querySelectorAll("#groups button"), function (b) {
       var on = b.getAttribute("data-group") === group;
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
@@ -161,7 +162,6 @@ window.ZBI18N.start({ part: "stats" }, function () {
       $("sub").textContent = (b ? b.textContent : d.group) + " · " + tn((d.days || []).length, "the last {n} day", "the last {n} days") +
         (d.on ? "" : " · " + t("the watch list is off for the posts"));
       show("dash"); render(d);
-      if (d.pending) more(group, 90);
     }).catch(function (e) { $("sub").textContent = t("Could not read the watch list."); if (window.console) console.error(e); });
   }
   Array.prototype.forEach.call(document.querySelectorAll("#groups button"), function (b) {
