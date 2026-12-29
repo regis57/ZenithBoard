@@ -107,6 +107,7 @@
  "Last heard": "Paskutinį kartą girdėtas",
  "Day by day": "Diena po dienos",
  "None of this group heard in the days kept.": "Saugotomis dienomis nė vienas šios grupės orlaivis neišgirstas.",
+ "An underlined callsign opens the aircraft's photo on Planespotters.": "Pabrauktas šaukinys atveria orlaivio nuotrauką „Planespotters“ svetainėje.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Šį puslapį matote tik jūs: jam reikia konsolės sesijos, ir niekas iš jo neskelbiama. Diena užsidega, kai orlaivis buvo išgirstas bet kur aprėpties zonoje, su laiku, kada jis išgirstas pirmą kartą; jokia padėtis nesaugoma. Orlaiviai ir jų naudotojai yra iš plane-alert-db (ODbL 1.0); privatiems savininkams, įmonėms ir įdomiems orlaiviams tai yra tas, kurį sąrašas numano. Niekas iš to niekada neskelbiama: Bluesky įrašai ir Telegram žinutės niekada neįvardija privataus savininko.",
  "heard in the days kept": "išgirsti saugotomis dienomis",
  "in {n} days": "per {n} d.",

@@ -135,6 +135,7 @@
  "Last heard": "آخر سماع",
  "Day by day": "يومًا بيوم",
  "None of this group heard in the days kept.": "لم تُسمع أي طائرة من هذه المجموعة في الأيام المحفوظة.",
+ "An underlined callsign opens the aircraft's photo on Planespotters.": "يفتح رمز النداء المسطّر صورة الطائرة على Planespotters.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "أنت وحدك ترى هذه الصفحة: تحتاج إلى جلسة وحدة التحكم، ولا يُنشر منها شيء. يضيء اليوم عندما سُمعت الطائرة في أي مكان ضمن المدى، مع الوقت الذي سُمعت فيه أول مرة؛ لا يُحفظ أي موقع. الطائرات ومشغّلوها من plane-alert-db (ODbL 1.0)؛ وللمالكين الأفراد والشركات والطائرات المميزة هو من تفترضه القائمة. لا يُنشر شيء من ذلك أبدًا: منشورات Bluesky ورسائل Telegram لا تذكر أبدًا اسم مالك فرد.",
  "heard in the days kept": "سُمعت في الأيام المحفوظة",
  "in {n} days": {

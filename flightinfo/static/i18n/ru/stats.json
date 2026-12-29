@@ -107,6 +107,7 @@
  "Last heard": "Последний раз",
  "Day by day": "День за днём",
  "None of this group heard in the days kept.": "За хранимые дни ни одно воздушное судно этой группы не было услышано.",
+ "An underlined callsign opens the aircraft's photo on Planespotters.": "Подчёркнутый позывной открывает фото воздушного судна на Planespotters.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Эту страницу видите только вы: ей нужна сессия консоли, и ничего с неё не публикуется. День светится, когда воздушное судно было услышано где угодно в зоне приёма, со временем, когда его услышали впервые; координаты не хранятся. Воздушные суда и их эксплуатанты взяты из plane-alert-db (ODbL 1.0); для частных владельцев, компаний и примечательных судов это тот, кого предполагает список. Ничего из этого не публикуется: публикации в Bluesky и сообщения в Telegram никогда не называют частного владельца.",
  "heard in the days kept": "услышаны за хранимые дни",
  "in {n} days": "за {n} дн.",

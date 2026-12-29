@@ -107,6 +107,7 @@
  "Last heard": "마지막 수신",
  "Day by day": "날짜별",
  "None of this group heard in the days kept.": "보관된 기간 동안 이 그룹의 항공기는 수신되지 않았습니다.",
+ "An underlined callsign opens the aircraft's photo on Planespotters.": "밑줄이 있는 호출부호를 누르면 Planespotters에서 항공기 사진이 열립니다.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "이 페이지는 나만 볼 수 있습니다. 콘솔 세션이 필요하며 아무것도 게시되지 않습니다. 항공기가 범위 안 어디에서든 수신된 날이 켜지고, 처음 수신한 시각이 함께 표시됩니다. 위치는 보관하지 않습니다. 항공기와 운항자는 plane-alert-db(ODbL 1.0)의 것입니다. 개인 소유, 기업, 주목할 항공기는 목록이 추정하는 대상입니다. 이 중 어떤 것도 게시되지 않습니다. Bluesky 게시물과 Telegram 메시지는 개인 소유자의 이름을 절대 밝히지 않습니다.",
  "heard in the days kept": "보관 기간 동안 수신",
  "in {n} days": "{n}일 동안",

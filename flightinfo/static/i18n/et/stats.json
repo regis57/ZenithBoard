@@ -107,6 +107,7 @@
  "Last heard": "Viimati kuuldud",
  "Day by day": "Päev päeva järel",
  "None of this group heard in the days kept.": "Selle rühma ühtegi lennukit ei kuuldud hoitud päevadel.",
+ "An underlined callsign opens the aircraft's photo on Planespotters.": "Allajoonitud kutsung avab lennuki foto Planespottersis.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Seda lehte näed ainult sina: see vajab konsooli seanssi ja sellelt ei avaldata midagi. Päev süttib, kui lennukit kuuldi kusagil levialas, koos ajaga, millal seda esimest korda kuuldi; asukohta ei hoita. Lennukid ja nende käitajad on pärit plane-alert-db-st (ODbL 1.0); eraomanike, ettevõtete ja tähelepanuväärsete lennukite puhul on see see, keda nimekiri oletab. Midagi sellest ei avaldata kunagi: Bluesky postitused ja Telegrami sõnumid ei nimeta kunagi eraomanikku.",
  "heard in the days kept": "kuuldud hoitud päevadel",
  "in {n} days": "{n} päeva jooksul",

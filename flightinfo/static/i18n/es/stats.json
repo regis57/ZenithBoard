@@ -123,6 +123,7 @@
  "Last heard": "Última oída",
  "Day by day": "Día a día",
  "None of this group heard in the days kept.": "Ninguna aeronave de este grupo oída en los días guardados.",
+ "An underlined callsign opens the aircraft's photo on Planespotters.": "Un indicativo subrayado abre la foto de la aeronave en Planespotters.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Solo usted ve esta página: necesita la sesión de la consola y nada de ella se publica. Un día se ilumina cuando la aeronave se oyó en cualquier punto del alcance, con la hora en que se oyó por primera vez; no se guarda ninguna posición. Las aeronaves y quién las opera son de plane-alert-db (ODbL 1.0); para particulares, empresas y aeronaves notables es quien la lista presume. Nada de esto se publica nunca: las publicaciones de Bluesky y los mensajes de Telegram nunca nombran a un particular.",
  "heard in the days kept": "oídas en los días guardados",
  "in {n} days": {

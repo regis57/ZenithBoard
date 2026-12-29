@@ -107,6 +107,7 @@
  "Last heard": "最近收到",
  "Day by day": "按天",
  "None of this group heard in the days kept.": "在保存的天數內沒有收到此分組的飛機。",
+ "An underlined callsign opens the aircraft's photo on Planespotters.": "點按帶底線的呼號，可在 Planespotters 上開啟飛機照片。",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "只有你能看到此頁面：它需要主控台工作階段，頁面上的內容不會發布。飛機在接收範圍內任何位置被收到的那天會亮起，並附上首次收到的時間；不保存任何位置。飛機及其營運者來自 plane-alert-db（ODbL 1.0）；對於私人擁有、公司和值得關注的飛機，是清單推測的對象。這些內容都不會發布：Bluesky 貼文和 Telegram 訊息從不點名私人擁有者。",
  "heard in the days kept": "在保存的天數內收到",
  "in {n} days": "{n} 天內",

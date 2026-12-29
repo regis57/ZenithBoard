@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.2 — 29 December 2026
+
+The owner: *mets les liens vers les photos des avions en hyperlien des codes de vol / numéro d'airframe sur cette page*.
+
+- **On the watch list's page, a callsign (or the address, without one) opens the aircraft's photo on Planespotters**, in a new tab. The link is the one its photo API gives for that address, through the wall's own lookup (kept a day, one request every 2 seconds); only an `https` page of planespotters.net is ever linked. An aircraft with no photo there keeps a plain callsign.
+- **The wall's photos never wait behind the page**: a group can hold a hundred aircraft, so the page queues at most a handful at a time and reads again every 8 seconds, the links appearing as they come, without moving the rows.
+- `zenithboard photos off` (`SHOW_PHOTOS=0`) asks nothing and links nothing.
+- One new sentence, in the 22 languages (without a native review). Rendered in headless Chromium at 1280 and 390 px. Planespotters could not be reached from the session: tried against stand-ins, not yet on the Pi.
+- Tests: `PhotoPageTests`, one more in `test_watchlist_page.py`.
+
+Update: `cd ~/ZenithBoard && sudo zenithboard update quick`.
+
 ## 1.5.1 — 29 December 2026
 
 The owner, looking at 1.5.0's page the same night: *particulier, entreprise, avion remarquable… le modèle c'est bien. La présumée personnalité ou organisation c'est aussi sympa. L'armée et les secours, pas besoin de nom de personne. Une société suffit si applicable.*
