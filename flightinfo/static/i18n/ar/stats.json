@@ -122,6 +122,7 @@
  "Group": "المجموعة",
  "Private owners": "المالكون الأفراد",
  "Companies": "الشركات",
+ "Business jets": "طائرات رجال الأعمال",
  "States and armed forces": "الدول والقوات المسلحة",
  "Rescue and public service": "الإنقاذ والخدمة العامة",
  "Remarkable aircraft": "طائرات مميزة",
@@ -136,6 +137,7 @@
  "Day by day": "يومًا بيوم",
  "None of this group heard in the days kept.": "لم تُسمع أي طائرة من هذه المجموعة في الأيام المحفوظة.",
  "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "سطر واحد لكل طائرة: يفتح تسجيلها صورها على Planespotters؛ ورموز ندائها مدرجة أدناه، رمز لكل يوم. في الدول والقوات المسلحة تظهر الطائرات التي تصنفها قاعدة بيانات جهاز الاستقبال لديك عسكرية حتى إن لم تكن في القائمة.",
+ "In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.": "في طائرات رجال الأعمال كل طائرة نفاثة سمعها هوائيك، في القائمة أو خارجها؛ وإذا لم تعرف القائمة من يشغّلها فالمشغّل هو الذي يدل عليه رمز ندائها.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "أنت وحدك ترى هذه الصفحة: تحتاج إلى جلسة وحدة التحكم، ولا يُنشر منها شيء. يضيء اليوم عندما سُمعت الطائرة في أي مكان ضمن المدى، مع الوقت الذي سُمعت فيه آخر مرة؛ لا يُحفظ أي موقع. الطائرات ومشغّلوها من plane-alert-db (ODbL 1.0)؛ وللمالكين الأفراد والشركات والطائرات المميزة هو من تفترضه القائمة. لا يُنشر شيء من ذلك أبدًا: منشورات Bluesky ورسائل Telegram لا تذكر أبدًا اسم مالك فرد.",
  "Callsign: {list}": "رمز النداء: {list}",
  "{n} callsigns": {
@@ -163,6 +165,7 @@
   "few": "{n} أيام",
   "many": "{n} يومًا"
  },
+ "Show more ({n})": "عرض المزيد ({n})",
  "presumed: {who}": "مفترض: {who}",
  "may carry its leaders": "قد تقلّ قادتها",
  "military, not on the list": "عسكرية، ليست في القائمة",

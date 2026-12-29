@@ -27,7 +27,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "1.5.3"
+VERSION = "1.6.0"
 CONFIG_FILE = os.environ.get("ZENITHBOARD_CONFIG", "/etc/zenithboard/config.env")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -732,12 +732,72 @@ def local_info(hexes, d):
                 code = str(entry[1] or "").strip().upper() if len(entry) > 1 else ""
                 flags = str(entry[2] or "") if len(entry) > 2 else ""
                 if code or flags.startswith("1"):
-                    out[h.lower()] = {"t": code, "mil": flags.startswith("1")}
+                    out[h.lower()] = {"t": code, "mil": flags.startswith("1"), "r": str(entry[0] or "").strip().upper()}
                 break
             if h[:n + 1] not in (shard.get("children") or []):
                 break
             n += 1
     return out
+
+
+# 1.6.0: the watch list's page names the business jets the list does not hold.
+def us_registration(hex_code):
+    """The N-number a United States address stands for (a00001 is N1, adf7c7 is N99999), or "": the FAA gives the one
+    from the other by a fixed rule, so no database is needed. Checked on 29 December 2026 against plane-alert-db's
+    American rows: 3 333 of 3 361 the same, the others privacy addresses, state aircraft or slips of the list."""
+    try:
+        n = int(str(hex_code or ""), 16) - 0xA00001
+    except ValueError:
+        return ""
+    # a0fdf0 to a0feff: where the FAA's privacy addresses seen so far are, lent to an aircraft for a while; the rule
+    # would name a stranger, so nothing is said
+    if not 0 <= n < 915399 or 0xA0FDF0 <= n + 0xA00001 <= 0xA0FEFF:
+        return ""
+    letters = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+    def suffix(k):                              # 0: none, then A, AA..AZ, B, BA..: 601 in all
+        if k == 0:
+            return ""
+        first, rest = divmod(k - 1, 25)
+        return letters[first] + (letters[rest - 1] if rest else "")
+    digit, n = divmod(n, 101711)
+    out = "N" + str(digit + 1)
+    for size in (10111, 951, 35):
+        if n < 601:
+            return out + suffix(n)
+        digit, n = divmod(n - 601, size)
+        out += str(digit)
+    if n == 0:
+        return out
+    return out + (letters + "0123456789")[n - 1]
+
+
+_reg_cache = {}
+
+
+def registrations_of(hexes):
+    """{address: registration} for the jets of that page: tar1090's database when it is on the Pi (data localdb on),
+    each address looked up once until the wall restarts; the rule above for an American one."""
+    cfg = load_config()
+    todo = [h for h in hexes if h not in _reg_cache]
+    if todo:
+        d = local_db_dir(cfg)
+        info = local_info(todo, d) if d else {}
+        if len(_reg_cache) > 5000:
+            _reg_cache.clear()
+        for h in todo:
+            _reg_cache[h] = (info.get(h) or {}).get("r") or us_registration(h)
+    return {h: _reg_cache.get(h, "") for h in hexes}
+
+
+def is_business_jet(code, category=""):
+    """The wall's own classes, as /stats counts its business jets."""
+    return describe_type({"t": code, "category": category}, load_types(load_config())).get("shape") == "bizjet"
+
+
+def flown_by(callsign):
+    """The operator a callsign names (NJE: NetJets Europe), from the Pi's own list: nothing is asked of anybody."""
+    icao, info = airline_for(callsign, load_airlines(load_config()))
+    return (info or {}).get("name") or ""
 
 
 def read_fleet(cfg, stats_dir=None, now=None, since=None, rng=None):
@@ -2808,6 +2868,7 @@ class Handler(BaseHTTPRequestHandler):
 
 _CONSOLE = console.Console()
 console.COUNTRY = icao_country          # 1.5.0: the watch list's page shows each aircraft's flag
+console.JETS = {"is_jet": is_business_jet, "registrations": registrations_of, "flown_by": flown_by}     # 1.6.0
 
 
 class WallServer(ThreadingHTTPServer):

@@ -94,6 +94,7 @@
  "Group": "Группа",
  "Private owners": "Частные владельцы",
  "Companies": "Компании",
+ "Business jets": "Бизнес-джеты",
  "States and armed forces": "Государства и вооружённые силы",
  "Rescue and public service": "Спасение и государственная служба",
  "Remarkable aircraft": "Примечательные воздушные суда",
@@ -108,6 +109,7 @@
  "Day by day": "День за днём",
  "None of this group heard in the days kept.": "За хранимые дни ни одно воздушное судно этой группы не было услышано.",
  "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "Одна строка на воздушное судно: регистрация открывает его фото на Planespotters; позывные перечислены ниже, по одному в день. В группе «Государства и вооружённые силы» показаны и суда, которые база вашего приёмника отмечает как военные, даже если их нет в списке.",
+ "In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.": "В группе «Бизнес-джеты» — каждый джет, услышанный вашей антенной, есть он в списке или нет; если список не знает, кто его эксплуатирует, указан тот, на кого указывает позывной.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Эту страницу видите только вы: ей нужна сессия консоли, и ничего с неё не публикуется. День светится, когда воздушное судно было услышано где угодно в зоне приёма, со временем, когда его слышали в последний раз; координаты не хранятся. Воздушные суда и их эксплуатанты взяты из plane-alert-db (ODbL 1.0); для частных владельцев, компаний и примечательных судов это тот, кого предполагает список. Ничего из этого не публикуется: публикации в Bluesky и сообщения в Telegram никогда не называют частного владельца.",
  "Callsign: {list}": "Позывной: {list}",
  "{n} callsigns": {
@@ -117,6 +119,7 @@
  "heard in the days kept": "услышаны за хранимые дни",
  "in {n} days": "за {n} дн.",
  "{n} days": "{n} дн.",
+ "Show more ({n})": "Показать ещё ({n})",
  "presumed: {who}": "предположительно: {who}",
  "may carry its leaders": "возможно, везёт руководство",
  "military, not on the list": "военный, не в списке",

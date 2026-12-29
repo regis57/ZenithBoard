@@ -94,6 +94,7 @@
  "Group": "Kundi",
  "Private owners": "Wamiliki binafsi",
  "Companies": "Makampuni",
+ "Business jets": "Jeti za biashara",
  "States and armed forces": "Mataifa na majeshi",
  "Rescue and public service": "Uokoaji na huduma ya umma",
  "Remarkable aircraft": "Ndege za kipekee",
@@ -108,6 +109,7 @@
  "Day by day": "Siku kwa siku",
  "None of this group heard in the days kept.": "Hakuna ndege ya kundi hili iliyosikika katika siku zilizohifadhiwa.",
  "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "Mstari mmoja kwa kila ndege: usajili wake hufungua picha zake kwenye Planespotters; ishara zake za wito zimeorodheshwa chini, moja kwa siku. Katika Mataifa na majeshi, ndege ambazo hifadhidata ya kipokezi chako inazitambua kuwa za kijeshi huonyeshwa hata kama hazimo kwenye orodha.",
+ "In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.": "Katika Jeti za biashara kuna kila jeti iliyosikika na antena yako, iwe kwenye orodha au la; orodha isipojua mwendeshaji, mwendeshaji ni yule anayetajwa na ishara yake ya wito.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Ni wewe pekee unayeona ukurasa huu: unahitaji kikao cha koni, na hakuna kinachochapishwa kutoka kwake. Siku huwaka ndege iliposikika popote ndani ya masafa, pamoja na saa iliposikika mara ya mwisho; hakuna mahali panapohifadhiwa. Ndege na waendeshaji wake ni wa plane-alert-db (ODbL 1.0); kwa wamiliki binafsi, makampuni na ndege za kipekee ni yule ambaye orodha inamdhania. Hakuna kati ya haya kinachochapishwa kamwe: machapisho ya Bluesky na jumbe za Telegram kamwe hazitaji mmiliki binafsi.",
  "Callsign: {list}": "Ishara ya wito: {list}",
  "{n} callsigns": {
@@ -117,6 +119,7 @@
  "heard in the days kept": "zilizosikika katika siku zilizohifadhiwa",
  "in {n} days": "katika siku {n}",
  "{n} days": "siku {n}",
+ "Show more ({n})": "Onyesha zaidi ({n})",
  "presumed: {who}": "inadhaniwa: {who}",
  "may carry its leaders": "huenda inabeba viongozi wake",
  "military, not on the list": "ya kijeshi, haimo kwenye orodha",

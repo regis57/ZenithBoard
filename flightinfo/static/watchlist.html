@@ -21,6 +21,7 @@
     <nav class="toggle wl-groups" id="groups" aria-label="Group" hidden>
       <button type="button" data-group="private" data-t>Private owners</button>
       <button type="button" data-group="company" data-t>Companies</button>
+      <button type="button" data-group="bizjet" data-t>Business jets</button>
       <button type="button" data-group="state" data-t>States and armed forces</button>
       <button type="button" data-group="rescue" data-t>Rescue and public service</button>
       <button type="button" data-group="remarkable" data-t>Remarkable aircraft</button>
@@ -52,9 +53,11 @@
         <h2 data-t>Day by day</h2>
         <div id="wl-axis" class="wl-axis" aria-hidden="true"></div>
         <ol id="wl" class="wl"></ol>
+        <button type="button" id="wl-more" class="wl-more" hidden></button>
         <p id="wl-empty" class="empty" hidden data-t>None of this group heard in the days kept.</p>
       </div>
       <p class="note" data-t>One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.</p>
+      <p class="note" data-t>In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.</p>
       <p class="note" data-t>Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.</p>
       <p class="note"><a href="/console" data-t>The web console</a> &middot; <a href="/stats" data-t>Statistics</a> &middot; <code>zenithboard stats watchlist private</code></p>
     </section>

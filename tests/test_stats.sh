@@ -282,6 +282,8 @@ $ICAO,$Registration,$Operator,$Type,$ICAO Type,#CMPG,$Tag 1,$#Tag 2,$#Tag 3,Cate
 3b7541,F-HJOE,Jean Exemple,Pilatus PC-12,PC12,Civ,,,,Joe Cool,https://x
 3c4b26,D-ABCD,Erika Muster,Cessna Citation,C25A,Civ,,,,Vanity Plate,https://x
 L
+out=$(stats_watchlist bizjet)
+check "watchlist bizjet: 1.6.0, the wall's own rule, said even when none" 'printf "%s" "$out" | grep -q "Business jets heard, on the list or not: [0-9]* aircraft"'
 out=$(ZB_WATCHLIST_FILE="$t/pad2.csv" stats_watchlist private)
 check "watchlist private: two categories, the presumed owner said so"  'printf "%s" "$out" | grep -q "2 aircraft heard, in 2 categories (the operator is who the list presumes)" && printf "%s" "$out" | grep -q "F-HJOE .*Jean Exemple"'
 rm -f "$STATS_DIR"/seen-*

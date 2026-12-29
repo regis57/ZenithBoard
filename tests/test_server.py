@@ -802,6 +802,22 @@ class HostileAnswerTests(unittest.TestCase):
             server._json_answer(io.BytesIO(b'{"a": "' + b"x" * server.JSON_MAX + b'"}'))
 
 
+class JetNamesTests(unittest.TestCase):
+    """1.6.0: what the watch list's page says of a business jet the list does not hold."""
+
+    def test_american_registrations_from_their_address(self):
+        # rows of plane-alert-db, 29 December 2026
+        for h, reg in (("a00001", "N1"), ("adf7c7", "N99999"), ("A1AB42", "N2064S"), ("A49138", "N39367")):
+            self.assertEqual(server.us_registration(h), reg)
+        for h in ("a00000", "adf7c8", "3c66a1", "a0fe90", "", None, "zz"):
+            self.assertEqual(server.us_registration(h), "", h)
+
+    def test_the_walls_own_class_and_the_callsigns_operator(self):
+        self.assertTrue(all(server.is_business_jet(c) for c in ("GLF6", "PC24", "C68A", "FA8X", "E55P")))
+        self.assertFalse(any(server.is_business_jet(c) for c in ("B738", "PC12", "C172", "A319", "")))
+        self.assertEqual((server.flown_by("NJE12A"), server.flown_by("DCAWE")), ("NetJets Europe", ""))
+
+
 class LearnedAirlineTests(unittest.TestCase):
     """0.17.0: a callsign outside the built-in list gets its airline name from the route answer the wall already asks for."""
 

@@ -8,7 +8,7 @@ window.ZBI18N.start({ part: "stats" }, function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var I = window.ZBI18N, t = I.t, tn = I.tn;
-  var GROUPS = ["private", "company", "state", "rescue", "remarkable"];
+  var GROUPS = ["private", "company", "bizjet", "state", "rescue", "remarkable"];
   var THEME_HEX = { amber: "#ffb000", green: "#39ff6a", red: "#ff3b30", white: "#e8e8e8", turquoise: "#00d6d7" };
   var NS = "http://www.w3.org/2000/svg";
   function el(name, attrs) { var n = document.createElementNS(NS, name); for (var k in attrs) n.setAttribute(k, attrs[k]); return n; }
@@ -105,13 +105,22 @@ window.ZBI18N.start({ part: "stats" }, function () {
     }
     list.textContent = "";
     $("wl-empty").hidden = air.length > 0;
-    air.forEach(function (a) {
+    // 1.6.0: thirty days of business jets are hundreds of rows: a hundred at a time
+    var STEP = 100, shown = 0, btn = $("wl-more");
+    function next() {
+      air.slice(shown, shown + STEP).forEach(row);
+      shown = Math.min(air.length, shown + STEP);
+      btn.hidden = shown >= air.length;
+      btn.textContent = t("Show more ({n})", { n: air.length - shown });
+    }
+    btn.onclick = next;
+    function row(a) {
       var li = node("li", "wl-row"), k = Object.keys(a.seen).length;
       li.appendChild(node("span", "f")).appendChild(flag(a.cc));
       var who = node("span", "name"); who.appendChild(label(a));
       // 1.5.1: who flies it as the list gives it; for private owners, companies and remarkable aircraft, presumed
       var op = a.operator ? (a.presumed ? t("presumed: {who}", { who: a.operator }) : a.operator) : "";
-      var more = [a.type, op, a.leaders ? t("may carry its leaders") : "", a.listed === false ? t("military, not on the list") : ""].filter(Boolean).join(" · ");
+      var more = [a.type, op, a.leaders ? t("may carry its leaders") : "", a.listed === false && d.group === "state" ? t("military, not on the list") : ""].filter(Boolean).join(" · ");
       if (more) who.appendChild(node("i", null, more));
       var calls = flights(a);
       if (calls) who.appendChild(calls);
@@ -132,7 +141,8 @@ window.ZBI18N.start({ part: "stats" }, function () {
       });
       li.appendChild(strip);
       list.appendChild(li);
-    });
+    }
+    next();
   }
   function chosen() {
     var g = (location.hash || "").slice(1);

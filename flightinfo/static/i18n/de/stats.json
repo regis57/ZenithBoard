@@ -106,6 +106,7 @@
  "Group": "Gruppe",
  "Private owners": "Privatbesitzer",
  "Companies": "Unternehmen",
+ "Business jets": "Geschäftsjets",
  "States and armed forces": "Staaten und Streitkräfte",
  "Rescue and public service": "Rettung und öffentlicher Dienst",
  "Remarkable aircraft": "Bemerkenswerte Flugzeuge",
@@ -120,6 +121,7 @@
  "Day by day": "Tag für Tag",
  "None of this group heard in the days kept.": "Kein Flugzeug dieser Gruppe in den aufbewahrten Tagen gehört.",
  "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "Eine Zeile pro Flugzeug: Das Kennzeichen öffnet seine Fotos auf Planespotters; die Rufzeichen stehen darunter, eines pro Tag. Unter Staaten und Streitkräfte erscheinen auch die Flugzeuge, die die Datenbank Ihres Empfängers als militärisch markiert, selbst wenn die Liste sie nicht enthält.",
+ "In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.": "Unter Geschäftsjets steht jeder Jet, den Ihre Antenne gehört hat, ob auf der Liste oder nicht; kennt die Liste den Betreiber nicht, wird der genannt, für den das Rufzeichen steht.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Nur Sie sehen diese Seite: Sie braucht die Sitzung der Konsole, und nichts darauf wird veröffentlicht. Ein Tag leuchtet, wenn das Flugzeug irgendwo in Reichweite gehört wurde, mit der Uhrzeit, zu der es zuletzt gehört wurde; keine Position wird gespeichert. Die Flugzeuge und ihre Betreiber stammen aus plane-alert-db (ODbL 1.0); bei Privatbesitzern, Unternehmen und bemerkenswerten Flugzeugen ist es der, den die Liste vermutet. Nichts davon wird je veröffentlicht: Die Bluesky-Beiträge und die Telegram-Nachrichten nennen nie einen Privatbesitzer.",
  "Callsign: {list}": "Rufzeichen: {list}",
  "{n} callsigns": {
@@ -135,6 +137,7 @@
   "one": "{n} Tag",
   "other": "{n} Tage"
  },
+ "Show more ({n})": "Mehr anzeigen ({n})",
  "presumed: {who}": "vermutlich: {who}",
  "may carry its leaders": "befördert vielleicht seine Führung",
  "military, not on the list": "militärisch, nicht auf der Liste",

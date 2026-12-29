@@ -44,6 +44,7 @@ OUT_DIR = os.path.join(CONSOLE_DIR, "out")
 STATS_DIR = os.environ.get("ZENITHBOARD_STATS_DIR", "/var/lib/zenithboard/stats")
 WATCHLIST_FILE = os.environ.get("ZENITHBOARD_WATCHLIST") or "/var/lib/zenithboard/watchlist.tsv"
 WATCH = watchlist.Table(WATCHLIST_FILE)
+JETS = {}                   # 1.6.0, set there too: what the page's business jets need (watchlist.passages)
 COUNTRY = None              # set by the wall's server: the country of an aircraft's address (its flag), no import loop
 BACKUP = os.path.join(OUT_DIR, "backup.tar.gz")          # 0.42.0: written by `backup make --console`, root's, wall-readable
 
@@ -889,7 +890,7 @@ class Console(object):
     def _get(self, req, api, sess):
         if api == "watchlist":
             # 1.5.0: for the owner's eyes only, never posted: which listed aircraft were heard, day by day
-            got = watchlist.passages(STATS_DIR, WATCH, req.q("group", "private"), country=COUNTRY)
+            got = watchlist.passages(STATS_DIR, WATCH, req.q("group", "private"), country=COUNTRY, **JETS)
             got["on"] = str(req.cfg.get("WATCHLIST", "0")) == "1"
             got["stats"] = str(req.cfg.get("STATS", "0")) == "1"
             got["file"] = os.path.exists(WATCHLIST_FILE)

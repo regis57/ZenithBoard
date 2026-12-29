@@ -81,6 +81,23 @@ class PassagesTests(unittest.TestCase):
         self.assertEqual((got["ae6d7b"]["reg"], got["ae6d7b"]["listed"], got["ae6d7b"]["type"]), ("", False, "C30J"))
         self.assertNotIn("4ca123", got, "not military, not on the list")
 
+    def test_every_business_jet_on_the_list_or_not(self):
+        # 1.6.0 (the owner, 29 December 2026: "oui fais-le")
+        jets = {"C25A", "C68A", "GLF6"}
+        fleet(self.stats, "2026-12-27", [("a00002", "", "39000", "", "", "", "2210"), ("4d0001", "NJE4K", "41000", "GLF6", "A2", "", "0901"),
+                                         ("4d0002", "ABC1", "41000", "GLF6", "A2", "1", "0902"), ("4b1805", "SUI1", "39000", "GLF6", "A2", "", "0903")])
+        fleet(self.stats, "2026-12-28", [("a00002", "DABCD", "39000", "C25A", "A2", "", "1000"), ("4d0001", "NJE9P", "41000", "GLF6", "A2", "", "1100"),
+                                         ("c00001", "NJE1", "41000", "C68A", "A2", "", "1200"), ("4ca123", "RYR1", "37000", "B738", "A3", "", "0700")])
+        got = watchlist.passages(self.stats, self.table, "bizjet", today="2026-12-28", is_jet=lambda c, k: c in jets,
+                                 registrations=lambda hs: {"4d0001": "CS-GLX"}, flown_by=lambda c: "NetJets Europe" if c.startswith("NJE") else "")
+        a = {x["hex"]: x for x in got["aircraft"]}
+        self.assertEqual(sorted(a), ["4d0001", "a00002", "c00001"], "no airliner, nothing military, no state's jet")
+        self.assertEqual((a["4d0001"]["reg"], a["4d0001"]["operator"], a["4d0001"]["presumed"], a["4d0001"]["listed"]),
+                         ("CS-GLX", "NetJets Europe", False, False))
+        self.assertEqual(len(a["a00002"]["seen"]), 2, "its type came on one of its two days: both count")
+        self.assertEqual(self.get("bizjet")["group"], "private", "without the wall's rules, as an unknown group")
+        self.assertNotIn("bizjet", watchlist.GROUPS, "never a group of the posts")
+
     def test_an_unknown_group_is_private_and_the_days_are_bounded(self):
         self.assertEqual(self.get("../etc")["group"], "private")
         self.assertEqual(len(watchlist.passages(self.stats, self.table, "private", days=2, today="2026-12-28")["days"]), 2)
