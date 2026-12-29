@@ -117,8 +117,15 @@
  "Last heard": "Ostatnio słyszany",
  "Day by day": "Dzień po dniu",
  "None of this group heard in the days kept.": "Żaden samolot z tej grupy nie został usłyszany w przechowywanych dniach.",
- "An underlined callsign opens the aircraft's photo on Planespotters.": "Podkreślony znak wywoławczy otwiera zdjęcie samolotu w serwisie Planespotters.",
- "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Tylko Ty widzisz tę stronę: wymaga sesji konsoli i nic na niej nie jest publikowane. Dzień świeci, gdy samolot był słyszany gdziekolwiek w zasięgu, z godziną, o której usłyszano go po raz pierwszy; żadna pozycja nie jest przechowywana. Samoloty i ich operatorzy pochodzą z plane-alert-db (ODbL 1.0); dla właścicieli prywatnych, firm i niezwykłych samolotów jest to ten, kogo lista przypuszcza. Nic z tego nie jest nigdy publikowane: wpisy na Bluesky i wiadomości na Telegramie nigdy nie wymieniają właściciela prywatnego.",
+ "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "Jeden wiersz na samolot: rejestracja otwiera jego zdjęcia w serwisie Planespotters; znaki wywoławcze są wymienione poniżej, jeden na dzień. W grupie Państwa i siły zbrojne widać też samoloty, które baza Twojego odbiornika oznacza jako wojskowe, nawet jeśli nie ma ich na liście.",
+ "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Tylko Ty widzisz tę stronę: wymaga sesji konsoli i nic na niej nie jest publikowane. Dzień świeci, gdy samolot był słyszany gdziekolwiek w zasięgu, z godziną, o której usłyszano go po raz ostatni; żadna pozycja nie jest przechowywana. Samoloty i ich operatorzy pochodzą z plane-alert-db (ODbL 1.0); dla właścicieli prywatnych, firm i niezwykłych samolotów jest to ten, kogo lista przypuszcza. Nic z tego nie jest nigdy publikowane: wpisy na Bluesky i wiadomości na Telegramie nigdy nie wymieniają właściciela prywatnego.",
+ "Callsign: {list}": "Znak wywoławczy: {list}",
+ "{n} callsigns": {
+  "one": "{n} znak wywoławczy",
+  "other": "{n} znaku wywoławczego",
+  "few": "{n} znaki wywoławcze",
+  "many": "{n} znaków wywoławczych"
+ },
  "heard in the days kept": "usłyszane w przechowywanych dniach",
  "in {n} days": {
   "one": "w {n} dzień",
@@ -134,6 +141,7 @@
  },
  "presumed: {who}": "przypuszczalnie: {who}",
  "may carry its leaders": "może przewozić swoich przywódców",
+ "military, not on the list": "wojskowy, spoza listy",
  "Heard on {list}": "Usłyszany: {list}",
  "Signed out.": "Wylogowano.",
  "No watch list yet.": "Brak jeszcze listy obserwacyjnej.",

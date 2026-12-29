@@ -23,6 +23,7 @@ safest place for something not read yet.
 """
 import csv
 import os
+import re
 import sys
 import time
 
@@ -60,8 +61,32 @@ BY_CLASS = {"Ukraine", "Da Comrade"}
 LEADERS = {"Head of State", "Governments", "Royal Aircraft", "Dictator Alert", "Radiohead"}
 
 
-def group_of(category, cls):
+# 1.5.3 (the owner's recording of 29 December 2026: "un vol easyJet, c'est pas une liste de surveillance"). The list's
+# "Vanity Plate" holds aircraft for their registration alone (G-EZUS). An airliner there is an ordinary flight: left
+# out. The companies there are read one by one from the list of that day; a name not in this set stays "private", which
+# no post ever names: a person is never taken for a company.
+VANITY = "Vanity Plate"
+AIRLINER = re.compile(r"^(A19N|A2[01]N|A3[0-9]{2}|A35K|B7[0-9]{2}|B7[0-9][A-Z]|B3[7-9]M|BCS[13]|E1[79]0|E19[05]|E29[05]|E75[LS]|CRJ[0-9X]|AT[47][0-9]|DH8[A-D])$")
+VANITY_COMPANIES = {
+    "aflac", "air hamburg", "airgo flugservice", "bmw", "bretagne angleterre irlande", "business wings",
+    "dawn meats group", "deer jet", "drilling systems", "execujet europe ag", "friedkin intl",
+    "horizon flight training", "ineos", "j c bamford excavators", "jc bamford excavators", "luxaviation uk",
+    "major aviation", "marvelair aircraft management", "pektron group", "silesian university of technology",
+    "skypark uk", "skyservice business aviation", "smart jet", "union pacific railroad", "volare aviation"}
+
+
+def group_of(category, cls, operator="", icao_type="", model=""):
+    """The aircraft's group, or None for one the list holds that is nothing to watch (1.5.3)."""
     category = (category or "").strip()
+    if category == VANITY:
+        if AIRLINER.match((icao_type or "").strip().upper()) and not re.search(r"BBJ|ACJ", model or "", re.I):
+            return None
+        op = " ".join((operator or "").lower().split())
+        if op == "federal aviation administration":
+            return "state"
+        return "company" if op in VANITY_COMPANIES else "private"
+    if category == "Distinctive" and cls == "Mil":
+        return "state"              # 1.5.3: NATO's AWACS, the USAF's RC-135 and U-2, the Navy's P-8: armed forces first
     if category in BY_CLASS:
         return "state" if cls in ("Mil", "Gov") else "company"
     return CATEGORY_GROUP.get(category, "private")
@@ -89,6 +114,10 @@ def build(src, dst):
     ci, ca = head.index("icao"), head.index("category")
     co = head.index("operator") if "operator" in head else None
     cc = head.index("cmpg") if "cmpg" in head else None
+
+    def col(r, name):
+        i = head.index(name) if name in head else None
+        return r[i].strip() if i is not None and i < len(r) else ""
     out = []
     for r in rows[1:]:
         if len(r) <= max(ci, ca):
@@ -97,14 +126,18 @@ def build(src, dst):
         if len(h) != 6 or any(x not in "0123456789abcdef" for x in h):
             continue
         cat = r[ca].strip()
-        g = group_of(cat, r[cc].strip() if cc is not None and cc < len(r) else "")
+        g = group_of(cat, r[cc].strip() if cc is not None and cc < len(r) else "", col(r, "operator"),
+                     col(r, "icao type"), col(r, "type"))
+        if g is None:
+            continue
         op = _clean(r[co]) if co is not None and co < len(r) else ""
         if op.lower() == "private":
             op = ""
-        out.append("%s\t%s\t%s\t%s\n" % (h, g, "1" if cat in LEADERS else "0", op))
+        reg = _clean(col(r, "registration"), 12).upper()
+        out.append("%s\t%s\t%s\t%s\t%s\n" % (h, g, "1" if cat in LEADERS else "0", op, "" if "?" in reg else reg))
     tmp = dst + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
-        fh.write("# ZenithBoard's reduced copy of plane-alert-db (ODbL 1.0): address, group, leaders, operator\n")
+        fh.write("# ZenithBoard's reduced copy of plane-alert-db (ODbL 1.0): address, group, leaders, operator, registration\n")
         fh.writelines(out)
     os.replace(tmp, dst)            # its mode and group are set by the shell step that calls this (lib/social.sh)
     return len(out)
@@ -136,8 +169,9 @@ class Table(object):
                     if line.startswith("#"):
                         continue
                     f = line.rstrip("\n").split("\t")
-                    if len(f) == 4 and f[1] in GROUPS:
-                        rows[f[0]] = (sys.intern(f[1]), f[2] == "1", sys.intern(f[3]) if f[3] else "")
+                    if len(f) in (4, 5) and f[1] in GROUPS:      # four: a copy built before 1.5.3
+                        rows[f[0]] = (sys.intern(f[1]), f[2] == "1", sys.intern(f[3]) if f[3] else "",
+                                      f[4] if len(f) == 5 else "")
         except OSError:
             rows = {}
         self.mtime, self.rows = m, rows
@@ -168,9 +202,11 @@ PASSAGE_DAYS = 30
 
 def passages(stats_dir, table, group, days=PASSAGE_DAYS, today=None, country=None):
     """{group, groups: {group: aircraft heard}, days: [YYYY-MM-DD...], aircraft: [...]} from the statistics' fleet-DAY
-    files (address, callsign, altitude, type, category, military flag, HHMM first seen) and the reduced list.
-    Each aircraft: {hex, cc, type, callsigns, operator, presumed, leaders, seen: {day: [HHMM, callsign]}}, the most
-    often heard first. Nothing of the list's own labels, and no position."""
+    files (address, callsign, altitude, type, category, military flag, HHMM last seen) and the reduced list.
+    Each aircraft: {hex, reg, cc, type, callsigns, operator, presumed, leaders, listed, seen: {day: [HHMM, callsign]}},
+    the most often heard first. Nothing of the list's own labels, and no position. 1.5.3: one entry per airframe, by its
+    registration; and an aircraft the decoder's own database marks military that the list does not hold is with the
+    states too (listed False): it was heard, and the page said nothing of it."""
     if group not in GROUPS:
         group = "private"
     table._fresh()
@@ -193,6 +229,8 @@ def passages(stats_dir, table, group, days=PASSAGE_DAYS, today=None, country=Non
                 f = line.rstrip("\n").split("\t")
                 h = f[0].strip().lower() if f else ""
                 row = rows.get(h)
+                if not row and rows and len(f) > 5 and f[5].strip() == "1":
+                    row = ("state", False, "", "")
                 if not row:
                     continue
                 per_group[row[0]].add(h)
@@ -200,8 +238,8 @@ def passages(stats_dir, table, group, days=PASSAGE_DAYS, today=None, country=Non
                     continue
                 f = (f + [""] * 7)[:7]
                 a = heard.setdefault(h, {"hex": h, "cc": (country(h) if country else None) or None, "type": "",
-                                         "callsigns": [], "leaders": row[1], "operator": row[2],
-                                         "presumed": row[0] in PRESUMED_GROUPS, "seen": {}})
+                                         "callsigns": [], "leaders": row[1], "operator": row[2], "reg": row[3],
+                                         "listed": h in rows, "presumed": row[0] in PRESUMED_GROUPS, "seen": {}})
                 cs = f[1].strip().upper()[:8]
                 if f[3].strip() and not a["type"]:
                     a["type"] = f[3].strip().upper()[:8]
@@ -222,7 +260,7 @@ def main(argv):
         t = Table(argv[1])
         t._fresh()
         n = {}
-        for g, _, _ in t.rows.values():
+        for g in (r[0] for r in t.rows.values()):
             n[g] = n.get(g, 0) + 1
         print(" ".join("%s=%d" % (g, n.get(g, 0)) for g in GROUPS))
         return 0

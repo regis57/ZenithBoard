@@ -802,30 +802,6 @@ class HostileAnswerTests(unittest.TestCase):
             server._json_answer(io.BytesIO(b'{"a": "' + b"x" * server.JSON_MAX + b'"}'))
 
 
-class PhotoPageTests(unittest.TestCase):
-    """1.5.2: the watch list's page asks for its photos through the wall's lookup, a few at a time."""
-
-    def test_a_few_at_a_time_then_the_link(self):
-        import threading
-        go, saved = threading.Event(), server._photos
-        self.addCleanup(setattr, server, "_photos", saved)
-        link = "https://www.planespotters.net/photo/1/x"
-
-        def fetch(h):
-            go.wait(5)
-            return (None if h == "ffffff" else {"url": "u", "link": link}), True
-        server._photos = server.ThrottledLookup(fetch, gap=0, retry=60, miss_retry=60)
-        keys = ["%06x" % i for i in range(30)] + ["ffffff"]
-        self.assertEqual([server.photo_page(k) for k in keys], [(None, True)] * 31, "all still to come")
-        self.assertLessEqual(server._photos.backlog(), server.PHOTO_PAGE_BACKLOG, "the wall never waits behind the page")
-        go.set()
-        end = time.time() + 5
-        while time.time() < end and any([server.photo_page(k)[1] for k in keys]):
-            time.sleep(0.02)
-        self.assertEqual(server.photo_page(keys[0]), (link, False))
-        self.assertEqual(server.photo_page("ffffff"), (None, False), "no photo: answered, nothing to wait for")
-
-
 class LearnedAirlineTests(unittest.TestCase):
     """0.17.0: a callsign outside the built-in list gets its airline name from the route answer the wall already asks for."""
 

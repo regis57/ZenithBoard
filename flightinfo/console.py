@@ -45,7 +45,6 @@ STATS_DIR = os.environ.get("ZENITHBOARD_STATS_DIR", "/var/lib/zenithboard/stats"
 WATCHLIST_FILE = os.environ.get("ZENITHBOARD_WATCHLIST") or "/var/lib/zenithboard/watchlist.tsv"
 WATCH = watchlist.Table(WATCHLIST_FILE)
 COUNTRY = None              # set by the wall's server: the country of an aircraft's address (its flag), no import loop
-PHOTO_PAGE = None           # 1.5.2, set there too: the aircraft's photo page on Planespotters
 BACKUP = os.path.join(OUT_DIR, "backup.tar.gz")          # 0.42.0: written by `backup make --console`, root's, wall-readable
 
 
@@ -895,12 +894,6 @@ class Console(object):
             got["stats"] = str(req.cfg.get("STATS", "0")) == "1"
             got["file"] = os.path.exists(WATCHLIST_FILE)
             got["theme"] = str(req.cfg.get("THEME", "amber"))
-            # 1.5.2 (the owner, 29 December 2026): each callsign opens the aircraft's photo. SHOW_PHOTOS off, nothing asked
-            got["pending"] = 0
-            if PHOTO_PAGE and str(req.cfg.get("SHOW_PHOTOS", "1")) == "1":
-                for a in got["aircraft"]:
-                    a["photo"], wait = PHOTO_PAGE(a["hex"])
-                    got["pending"] += 1 if wait else 0
             return Reply(200, got)
         if api == "state":
             snap = _read_json(os.path.join(OUT_DIR, "state.json")) or {}
