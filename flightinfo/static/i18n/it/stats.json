@@ -110,6 +110,7 @@
  "Group": "Gruppo",
  "Private owners": "Privati",
  "Companies": "Aziende",
+ "Business jets": "Jet d'affari",
  "States and armed forces": "Stati e forze armate",
  "Rescue and public service": "Soccorso e servizio pubblico",
  "Remarkable aircraft": "Aerei notevoli",
@@ -124,6 +125,7 @@
  "Day by day": "Giorno per giorno",
  "None of this group heard in the days kept.": "Nessun aereo di questo gruppo sentito nei giorni conservati.",
  "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "Una riga per aereo: la sua immatricolazione apre le sue foto su Planespotters; i nominativi sono elencati sotto, uno al giorno. In Stati e forze armate compaiono gli aerei che il database del tuo ricevitore segna come militari, anche se la lista non li contiene.",
+ "In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.": "In Jet d'affari, tutti i jet sentiti dalla tua antenna, in lista o no; quando la lista non sa chi lo opera, l'operatore è quello indicato dal nominativo.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Solo tu vedi questa pagina: richiede la sessione della console e nulla viene pubblicato. Un giorno è acceso quando l'aereo è stato sentito ovunque nella portata, con l'ora in cui è stato sentito per l'ultima volta; nessuna posizione viene conservata. Gli aerei e chi li opera sono quelli di plane-alert-db (ODbL 1.0); per privati, aziende e aerei notevoli è chi la lista presume. Niente di tutto questo viene mai pubblicato: i post su Bluesky e i messaggi Telegram non nominano mai un privato.",
  "Callsign: {list}": "Nominativo: {list}",
  "{n} callsigns": {
@@ -142,6 +144,7 @@
   "other": "{n} giorni",
   "many": "{n} giorni"
  },
+ "Show more ({n})": "Mostra altri ({n})",
  "presumed: {who}": "presunto: {who}",
  "may carry its leaders": "forse trasporta i suoi dirigenti",
  "military, not on the list": "militare, non in lista",

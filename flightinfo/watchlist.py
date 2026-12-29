@@ -198,16 +198,44 @@ class Table(object):
 # remarkable aircraft it is who the list presumes flies it, and the page says "presumed".
 PRESUMED_GROUPS = ("private", "company", "remarkable")
 PASSAGE_DAYS = 30
+# 1.6.0 (the owner, 29 December 2026: "oui fais-le"): every business jet heard, on the list or not. A group of his page
+# and of the terminal only: not one of GROUPS, which the posts and the messages choose from.
+BIZJET = "bizjet"
+PAGE_GROUPS = GROUPS + (BIZJET,)
 
 
-def passages(stats_dir, table, group, days=PASSAGE_DAYS, today=None, country=None):
+def _jets(stats_dir, names, rows, is_jet):
+    """The addresses of the business jets of those days: no military mark, not one the list gives to a state or to a
+    rescue service. Read first, for a jet whose type came on some of its days only."""
+    known, jets, mil = {}, set(), set()
+    for name in names:
+        try:
+            with open(os.path.join(stats_dir, name), encoding="utf-8") as fh:
+                for line in fh:
+                    f = line.rstrip("\n").split("\t")
+                    h = f[0].strip().lower()
+                    if len(f) > 5 and f[5].strip() == "1":
+                        mil.add(h)
+                    code = f[3].strip().upper() if len(f) > 3 else ""
+                    if code and code not in known:
+                        known[code] = bool(is_jet(code, f[4].strip() if len(f) > 4 else ""))
+                    if code and known[code]:
+                        jets.add(h)
+        except OSError:
+            continue
+    return set(h for h in jets - mil if (rows.get(h) or ("",))[0] not in ("state", "rescue"))
+
+
+def passages(stats_dir, table, group, days=PASSAGE_DAYS, today=None, country=None, is_jet=None,
+             registrations=None, flown_by=None):
     """{group, groups: {group: aircraft heard}, days: [YYYY-MM-DD...], aircraft: [...]} from the statistics' fleet-DAY
     files (address, callsign, altitude, type, category, military flag, HHMM last seen) and the reduced list.
     Each aircraft: {hex, reg, cc, type, callsigns, operator, presumed, leaders, listed, seen: {day: [HHMM, callsign]}},
     the most often heard first. Nothing of the list's own labels, and no position. 1.5.3: one entry per airframe, by its
     registration; and an aircraft the decoder's own database marks military that the list does not hold is with the
-    states too (listed False): it was heard, and the page said nothing of it."""
-    if group not in GROUPS:
+    states too (listed False): it was heard, and the page said nothing of it. 1.6.0, the group "bizjet": is_jet(type, category) says what one is,
+    registrations(addresses) and flown_by(callsign) name those the list does not hold; the wall's server gives all three."""
+    if group not in PAGE_GROUPS or (group == BIZJET and not is_jet):
         group = "private"
     table._fresh()
     rows = table.rows
@@ -218,6 +246,7 @@ def passages(stats_dir, table, group, days=PASSAGE_DAYS, today=None, country=Non
         names = []
     names = names[-max(1, min(int(days), 60)):]
     heard, per_group = {}, dict((g, set()) for g in GROUPS)
+    jets = _jets(stats_dir, names, rows, is_jet) if group == BIZJET else ()
     for name in names:
         day = name[6:]
         try:
@@ -231,10 +260,13 @@ def passages(stats_dir, table, group, days=PASSAGE_DAYS, today=None, country=Non
                 row = rows.get(h)
                 if not row and rows and len(f) > 5 and f[5].strip() == "1":
                     row = ("state", False, "", "")
-                if not row:
-                    continue
-                per_group[row[0]].add(h)
-                if row[0] != group:
+                if row:
+                    per_group[row[0]].add(h)
+                if group == BIZJET:
+                    if h not in jets:
+                        continue
+                    row = row or (BIZJET, False, "", "")
+                elif not row or row[0] != group:
                     continue
                 f = (f + [""] * 7)[:7]
                 a = heard.setdefault(h, {"hex": h, "cc": (country(h) if country else None) or None, "type": "",
@@ -247,6 +279,13 @@ def passages(stats_dir, table, group, days=PASSAGE_DAYS, today=None, country=Non
                     a["callsigns"].append(cs)
                 hhmm = f[6].strip() if f[6].strip().isdigit() and len(f[6].strip()) == 4 else ""
                 a["seen"][day] = [hhmm, cs]
+    if group == BIZJET:
+        regs = registrations([h for h, a in heard.items() if not a["reg"]]) if registrations else {}
+        for h, a in heard.items():
+            a["reg"] = a["reg"] or regs.get(h, "")
+            if not a["operator"] and flown_by:          # who the callsigns say, the one most days say
+                who = [w for w in (flown_by(s[1]) for s in a["seen"].values()) if w]
+                a["operator"] = max(sorted(set(who)), key=who.count) if who else ""
     out = sorted(heard.values(), key=lambda a: (-len(a["seen"]), -int(max(a["seen"]).replace("-", "")), a["hex"]))
     return {"group": group, "groups": dict((g, len(s)) for g, s in per_group.items()), "days": [n[6:] for n in names],
             "aircraft": out, "listed": len(rows)}

@@ -94,6 +94,7 @@
  "Group": "Kelompok",
  "Private owners": "Pemilik pribadi",
  "Companies": "Perusahaan",
+ "Business jets": "Jet bisnis",
  "States and armed forces": "Negara dan angkatan bersenjata",
  "Rescue and public service": "Penyelamatan dan layanan publik",
  "Remarkable aircraft": "Pesawat istimewa",
@@ -108,6 +109,7 @@
  "Day by day": "Hari demi hari",
  "None of this group heard in the days kept.": "Tidak ada pesawat kelompok ini yang terdengar dalam hari yang disimpan.",
  "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "Satu baris per pesawat: registrasinya membuka foto-fotonya di Planespotters; tanda panggilnya tercantum di bawah, satu per hari. Di Negara dan angkatan bersenjata, pesawat yang ditandai militer oleh basis data penerima Anda ditampilkan meskipun tidak ada dalam daftar.",
+ "In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.": "Di Jet bisnis ada setiap jet yang terdengar antena Anda, ada dalam daftar atau tidak; bila daftar tidak tahu siapa yang mengoperasikannya, operatornya adalah yang ditunjukkan tanda panggilnya.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Hanya Anda yang melihat halaman ini: halaman ini memerlukan sesi konsol, dan tidak ada yang dipublikasikan darinya. Sebuah hari menyala ketika pesawat terdengar di mana pun dalam jangkauan, dengan waktu terakhir kali terdengar; tidak ada posisi yang disimpan. Pesawat dan operatornya berasal dari plane-alert-db (ODbL 1.0); untuk pemilik pribadi, perusahaan, dan pesawat istimewa, itu adalah pihak yang diduga oleh daftar. Tidak ada yang pernah dipublikasikan: unggahan Bluesky dan pesan Telegram tidak pernah menyebut nama pemilik pribadi.",
  "Callsign: {list}": "Tanda panggil: {list}",
  "{n} callsigns": {
@@ -117,6 +119,7 @@
  "heard in the days kept": "terdengar dalam hari yang disimpan",
  "in {n} days": "dalam {n} hari",
  "{n} days": "{n} hari",
+ "Show more ({n})": "Tampilkan lagi ({n})",
  "presumed: {who}": "diduga: {who}",
  "may carry its leaders": "mungkin membawa para pemimpinnya",
  "military, not on the list": "militer, tidak ada dalam daftar",

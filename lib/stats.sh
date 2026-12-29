@@ -422,6 +422,26 @@ total = sum(1 for _ in listed)
 print("Watch list against what this antenna heard, anywhere in range: %d day(s), %s to %s" % (len(files), first, last))
 print("The list: plane-alert-db, %d aircraft (ODbL 1.0, github.com/sdr-enthusiasts/plane-alert-db)" % total)
 print()
+if want == watchlist.BIZJET:                 # 1.6.0: every business jet heard, on the list or not
+    import server
+    class Listed(object):
+        rows = {}
+        def _fresh(self):
+            pass
+    table = Listed()
+    for h, a in listed.items():
+        g = watchlist.group_of(a.get("category"), a.get("cmpg"), a.get("operator"), a.get("icao type"), a.get("type"))
+        if g:
+            op = a.get("operator", "")
+            table.rows[h] = (g, False, "" if op.lower() == "private" else op, a.get("registration", ""))
+    got = watchlist.passages(out, table, want, is_jet=server.is_business_jet, registrations=server.registrations_of, flown_by=server.flown_by)
+    print("Business jets heard, on the list or not: %d aircraft (* on the list: the operator is who it presumes)" % len(got["aircraft"]))
+    for a in got["aircraft"]:
+        print("%s %-8s %-10s %-5s %-34s %2d day(s), last %s" % ("*" if a["listed"] else " ", a["hex"], a["reg"][:10], a["type"][:5],
+              a["operator"][:34], len(a["seen"]), max(a["seen"])))
+    print()
+    print("Day by day: the web console, On this Pi -> Watch list -> Business jets (only for you).")
+    sys.exit(0)
 if want in watchlist.GROUPS:
     presumed = want in watchlist.PRESUMED_GROUPS
     by_cat = {}
@@ -480,7 +500,7 @@ if not cats:
     print("  none: no aircraft of the list was heard")
 print()
 print("Which ones: zenithboard stats watchlist \"CATEGORY\"   (for example \"Other Air Forces\")")
-print("By group, as the posts sort them: zenithboard stats watchlist private|company|state|rescue|remarkable")
+print("By group, as the posts sort them: zenithboard stats watchlist private|company|state|rescue|remarkable|bizjet")
 PY
 }
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.6.0 — 29 December 2026
+
+The owner: *oui fais-le* (every business jet, not only the watch list's), and a picture of the page in the README and the wiki.
+
+- **Business jets, on the list or not**: a sixth button on the watch list's page and `zenithboard stats watchlist bizjet`. Every business jet the antenna heard over the thirty days, by the class `/stats` and the wall already use; the military, state and rescue ones stay in their groups. Read from the same day files: nothing new is collected or asked of anybody.
+- **Named as far as the Pi knows**: the registration from the list, from the receiver map's database when it is on the Pi (`data localdb on`), or from the address for an American aircraft (none for the FAA's privacy addresses seen so far); the operator from the list, or the one the callsign names. Otherwise the address alone, its photos still one tap away.
+- **A long group is drawn a hundred rows at a time**, with *Show more*.
+- The page and the terminal only: not a group of `WATCHLIST`, so the posts and the Telegram messages do not change.
+- README and wiki: a picture of the page with simulated data, every name on it invented.
+- Three sentences in the 22 languages (without a native review). Rendered at 1280 and 390 px, and in Arabic. Not yet run on the Pi.
+
+Update: `cd ~/ZenithBoard && sudo zenithboard update quick`.
+
 ## 1.5.3 — 29 December 2026
 
 From the owner's recording of 1.5.2 on his phone, 09:01 the same day: *les liens vers les photos sont pas forcément consistants ou n'apparaissent pas tout de suite ... un vol easyJet, c'est pas une liste de surveillance ... on ne reporte pas les avions qui sont bien présents dans la base ... il faut pouvoir faire une ségrégation là où il y a des regroupements de numéros de vol*.
