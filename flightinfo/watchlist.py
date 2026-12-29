@@ -10,7 +10,11 @@ aircraft heard, 52 on a day at the median. His choice the same day:
   * Words: the list's own labels never shown (*Dictator Alert*, *Oligarch* and its other jokes and judgements are
     left out: "censure les mots type dictator alert et tout ce qui est controversial"). At most "possibly carrying
     the leaders of" a country or a company ("tiens-toi à possible dirigeant de xyz pays / corporation"). Never a
-    person's name: the operator column of the private categories names people, so it is not even kept on the Pi.
+    person's name in a post or a message: the operator column of the private categories names people.
+  * 1.5.1 (the owner, 29 December 2026, of his own page): for private owners, companies and remarkable aircraft the
+    presumed person or organisation, with the model, "c'est aussi sympa"; for the armed forces and rescue the
+    organisation alone. So the operator is now kept for every group on the Pi, and Table.get() still gives none for
+    a private owner: the posts and the Telegram messages, which read only get(), name no one as before.
 
 The list is downloaded by `zenithboard watchlist on|update` and reduced here to what the services read: one line per
 aircraft, its address, its group, whether its category is the transport of a state's leaders, and its operator (left
@@ -75,7 +79,8 @@ def _clean(text, n=60):
 
 def build(src, dst):
     """plane-alert-db.csv -> the reduced file the services read; returns the number of aircraft. Only the address,
-    the category's group, the leaders' mark and the operator are kept; never the tags, the links or the images."""
+    the category's group, the leaders' mark and the operator (a private owner's too since 1.5.1, for the owner's own
+    page only) are kept; never the tags, the links or the images."""
     with open(src, encoding="utf-8", newline="") as fh:
         rows = list(csv.reader(fh))
     head = [h.lstrip("$#").strip().lower() for h in rows[0]] if rows else []
@@ -93,7 +98,7 @@ def build(src, dst):
             continue
         cat = r[ca].strip()
         g = group_of(cat, r[cc].strip() if cc is not None and cc < len(r) else "")
-        op = _clean(r[co]) if co is not None and co < len(r) and g != "private" else ""
+        op = _clean(r[co]) if co is not None and co < len(r) else ""
         if op.lower() == "private":
             op = ""
         out.append("%s\t%s\t%s\t%s\n" % (h, g, "1" if cat in LEADERS else "0", op))
@@ -145,7 +150,8 @@ class Table(object):
         row = self.rows.get(str(hex_code or "").strip().lower())
         if not row or row[0] not in groups:
             return None
-        return {"group": row[0], "leaders": row[1], "operator": row[2]}
+        # 1.5.1: a private owner's name is kept for the owner's page (passages), never given to a post or a message
+        return {"group": row[0], "leaders": row[1], "operator": row[2] if row[0] != "private" else ""}
 
     def __len__(self):
         self._fresh()
@@ -153,17 +159,18 @@ class Table(object):
 
 
 # 1.5.0 (the owner, 29 December 2026: "un bilan des avions privés spéciaux ... que je peux ouvrir de la console, pas
-# de diffusion"): which listed aircraft this antenna heard, day by day, for the console's own page. The operator is
-# given for the states, rescue and the remarkable airframes only: a company's or a private aircraft's names people.
-NAMED_GROUPS = ("state", "rescue", "remarkable")
+# de diffusion"): which listed aircraft this antenna heard, day by day, for the console's own page. 1.5.1, the owner
+# the same night: the operator for every group there, as the list gives it; for private owners, companies and
+# remarkable aircraft it is who the list presumes flies it, and the page says "presumed".
+PRESUMED_GROUPS = ("private", "company", "remarkable")
 PASSAGE_DAYS = 30
 
 
 def passages(stats_dir, table, group, days=PASSAGE_DAYS, today=None, country=None):
     """{group, groups: {group: aircraft heard}, days: [YYYY-MM-DD...], aircraft: [...]} from the statistics' fleet-DAY
     files (address, callsign, altitude, type, category, military flag, HHMM first seen) and the reduced list.
-    Each aircraft: {hex, cc, type, callsigns, operator, leaders, seen: {day: [HHMM, callsign]}}, the most often heard
-    first. Nothing of the list's own labels, and no position."""
+    Each aircraft: {hex, cc, type, callsigns, operator, presumed, leaders, seen: {day: [HHMM, callsign]}}, the most
+    often heard first. Nothing of the list's own labels, and no position."""
     if group not in GROUPS:
         group = "private"
     table._fresh()
@@ -193,8 +200,8 @@ def passages(stats_dir, table, group, days=PASSAGE_DAYS, today=None, country=Non
                     continue
                 f = (f + [""] * 7)[:7]
                 a = heard.setdefault(h, {"hex": h, "cc": (country(h) if country else None) or None, "type": "",
-                                         "callsigns": [], "leaders": row[1],
-                                         "operator": row[2] if row[0] in NAMED_GROUPS else "", "seen": {}})
+                                         "callsigns": [], "leaders": row[1], "operator": row[2],
+                                         "presumed": row[0] in PRESUMED_GROUPS, "seen": {}})
                 cs = f[1].strip().upper()[:8]
                 if f[3].strip() and not a["type"]:
                     a["type"] = f[3].strip().upper()[:8]

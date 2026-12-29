@@ -821,8 +821,8 @@ SENTENCES = ("factual", "story", "board", "spotter", "lookup")
 OPENINGS = {"rare": N_("Rare visitor: {post}"), "military": N_("Military traffic: {post}"), "heavy": N_("Heavy overhead: {post}"),
             "helicopter": N_("Helicopter: {post}"), "farthest": N_("New 30-day range record: {post}")}
 # 1.4: the watch list's words. Never the list's category or tags; at most who flies it, and for the transport of a
-# state's or a company's leaders, "possibly carrying its leaders" (the owner, 14 December 2026). Never a name: the
-# private owners' operators are not kept on the Pi at all.
+# state's or a company's leaders, "possibly carrying its leaders" (the owner, 14 December 2026). Never a name: a
+# private owner's operator, kept on the Pi since 1.5.1 for the owner's own page, is never given by WATCH.get().
 WATCH_OPENINGS = {"leaders": N_("State aircraft of {country}, possibly carrying its leaders: {post}"),
                   "company": N_("Aircraft of {operator}, possibly carrying its leaders: {post}"),
                   "operator": N_("Remarkable aircraft, {operator}: {post}"), "plain": N_("Remarkable aircraft: {post}")}

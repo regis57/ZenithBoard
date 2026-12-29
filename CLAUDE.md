@@ -55,7 +55,7 @@ list is built before the counter has run on the Pi and the owner has said which 
 opinion on routes, Virtual Radar Server's files on GitHub (`ROUTE_VRS`, off by default). Lot 3 is 1.4, lot 4 1.6 (1.5.0 is the small lot 3b the owner put before it on 29 December 2026).
 **Lot 3 is 1.4.0 (14 December 2026)**: its count 1.3.1 (`zenithboard stats watchlist`), read on the Pi the same day, then
 the watch list (`WATCHLIST`, off by default) with the owner's groups: Bluesky states, rescue, remarkable; Telegram all.
-The list's labels never shown, no one ever named. **1.5.0 (29 December 2026)**, lot 3b: `zenithboard stats watchlist GROUP` and the console's own page `/console/watchlist` (day by day, the session only, never posted). **Next: lot 4** (the networks, 1.6).
+The list's labels never shown, no private owner ever named in a post or a message (since 1.5.1 his own console page shows the presumed owner, at his word). **1.5.0 (29 December 2026)**, lot 3b: `zenithboard stats watchlist GROUP` and the console's own page `/console/watchlist` (day by day, the session only, never posted). **Next: lot 4** (the networks, 1.6).
 
 ## Workflow for a change
 

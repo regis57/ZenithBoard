@@ -123,7 +123,7 @@
  "Last heard": "Última ouvida",
  "Day by day": "Dia a dia",
  "None of this group heard in the days kept.": "Nenhuma aeronave deste grupo ouvida nos dias guardados.",
- "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft are those of plane-alert-db (ODbL 1.0); the operator is shown for states, rescue and remarkable aircraft only, never a company's or a private owner's name.": "Só você vê esta página: ela exige a sessão do console, e nada nela é publicado. Um dia fica aceso quando a aeronave foi ouvida em qualquer ponto do alcance, com a hora em que foi ouvida pela primeira vez; nenhuma posição é guardada. As aeronaves são as do plane-alert-db (ODbL 1.0); o operador só aparece para Estados, resgate e aeronaves notáveis, nunca o nome de uma empresa ou de um particular.",
+ "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Só você vê esta página: ela exige a sessão do console, e nada nela é publicado. Um dia fica aceso quando a aeronave foi ouvida em qualquer ponto do alcance, com a hora em que foi ouvida pela primeira vez; nenhuma posição é guardada. As aeronaves e quem as opera são do plane-alert-db (ODbL 1.0); para particulares, empresas e aeronaves notáveis é quem a lista presume. Nada disso é publicado: as publicações no Bluesky e as mensagens no Telegram nunca nomeiam um particular.",
  "heard in the days kept": "ouvidas nos dias guardados",
  "in {n} days": {
   "one": "em {n} dia",
@@ -135,6 +135,7 @@
   "other": "{n} dias",
   "many": "{n} dias"
  },
+ "presumed: {who}": "presumido: {who}",
  "may carry its leaders": "pode transportar seus dirigentes",
  "Heard on {list}": "Ouvida em {list}",
  "Signed out.": "Sessão encerrada.",

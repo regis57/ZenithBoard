@@ -123,7 +123,7 @@
  "Last heard": "Dernier entendu",
  "Day by day": "Jour par jour",
  "None of this group heard in the days kept.": "Aucun avion de ce groupe entendu pendant les jours gardés.",
- "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft are those of plane-alert-db (ODbL 1.0); the operator is shown for states, rescue and remarkable aircraft only, never a company's or a private owner's name.": "Vous seul voyez cette page : elle demande la session de la console, et rien n'y est publié. Un jour est allumé quand l'avion a été entendu n'importe où à portée, avec l'heure où il a été entendu pour la première fois ; aucune position n'est gardée. Les avions sont ceux de plane-alert-db (ODbL 1.0) ; l'exploitant n'est indiqué que pour les États, les secours et les avions remarquables, jamais le nom d'une entreprise ou d'un particulier.",
+ "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Vous seul voyez cette page : elle demande la session de la console, et rien n'y est publié. Un jour est allumé quand l'avion a été entendu n'importe où à portée, avec l'heure où il a été entendu pour la première fois ; aucune position n'est gardée. Les avions et leurs exploitants sont ceux de plane-alert-db (ODbL 1.0) ; pour les particuliers, les entreprises et les avions remarquables, c'est celui que la liste présume. Rien de tout cela n'est jamais publié : les publications Bluesky et les messages Telegram ne nomment jamais un particulier.",
  "heard in the days kept": "entendus pendant les jours gardés",
  "in {n} days": {
   "one": "en {n} jour",
@@ -135,6 +135,7 @@
   "other": "{n} jours",
   "many": "{n} jours"
  },
+ "presumed: {who}": "présumé : {who}",
  "may carry its leaders": "transporte peut-être ses dirigeants",
  "Heard on {list}": "Entendu le {list}",
  "Signed out.": "Déconnecté.",

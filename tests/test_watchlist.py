@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Lot 3 (1.4): the watch list. The categories' groups, the reduced copy (never a private owner's name, never the
-list's labels), the rule in both services with the groups the owner chose on 14 December 2026, and the words."""
+"""Lot 3 (1.4): the watch list. The categories' groups, the reduced copy (never the list's labels; since 1.5.1 a
+private owner's presumed name, kept for the owner's page and never given to a post), the rule in both services with the groups the owner chose on 14 December 2026, and the words."""
 import os
 import shutil
 import sys
@@ -48,7 +48,7 @@ class WatchListTest(unittest.TestCase):
         with open(self.out, encoding="utf-8") as fh:
             return [x.rstrip("\n").split("\t") for x in fh if not x.startswith("#")]
 
-    def test_the_reduced_copy_keeps_four_columns_and_no_name(self):
+    def test_the_reduced_copy_keeps_four_columns_and_none_of_the_labels(self):
         self.assertEqual(self.n, 10)                         # the address that is not one is left out
         rows = {r[0]: r for r in self.rows()}
         self.assertEqual(rows["4b7f4c"], ["4b7f4c", "state", "0", "Swiss Air Force"])
@@ -56,12 +56,17 @@ class WatchListTest(unittest.TestCase):
         self.assertEqual(rows["150001"][1:3], ["state", "1"])  # the transport of a state's leaders
         self.assertEqual(rows["3c6a01"][1], "rescue")
         self.assertEqual(rows["00a2e4"][1:], ["company", "0", "Aeronexus"])
-        for h in ("4241aa", "a00001", "c00001"):             # private owners, and a category not read yet: no operator
-            self.assertEqual(rows[h][1:], ["private", "0", ""])
+        # 1.5.1: private owners, and a category not read yet, keep the presumed name for the owner's page
+        self.assertEqual(rows["4241aa"][1:], ["private", "0", "Oleg Someone"])
+        self.assertEqual(rows["a00001"][1:], ["private", "0", "Famous Person"])
+        self.assertEqual(rows["c00001"][1:], ["private", "0", "Someone New"])
+        for h in ("4241aa", "a00001", "c00001"):             # and the services, which read get(), are given none
+            self.assertEqual(social.WATCH.get(h, set(watchlist.GROUPS))["operator"], "")
+        self.assertEqual(social.WATCH.get("00a2e4", {"company"})["operator"], "Aeronexus")
         self.assertEqual((rows["508001"][1], rows["508002"][1]), ("company", "state"))   # by the list's own class
         with open(self.out, encoding="utf-8") as fh:
             text = fh.read()
-        for word in ("Oleg", "Famous", "Dictator", "President4Life", "Oligarch", "Gravy", "https", "Someone"):
+        for word in ("Dictator", "President4Life", "Oligarch", "Gravy", "https", "Elon", "Bizjet", "Don't you know"):
             self.assertNotIn(word, text)
 
     def test_every_category_of_the_list_read_on_14_december_has_a_group(self):
