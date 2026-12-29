@@ -27,7 +27,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "1.4.6"
+VERSION = "1.5.0"
 CONFIG_FILE = os.environ.get("ZENITHBOARD_CONFIG", "/etc/zenithboard/config.env")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -2806,6 +2806,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 _CONSOLE = console.Console()
+console.COUNTRY = icao_country          # 1.5.0: the watch list's page shows each aircraft's flag
 
 
 class WallServer(ThreadingHTTPServer):

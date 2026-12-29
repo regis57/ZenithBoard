@@ -33,12 +33,18 @@ import threading
 import time
 
 import console_actions as actions
+import watchlist
 
 ENV_FILE = os.environ.get("ZENITHBOARD_CONSOLE_ENV", "/etc/zenithboard/console.env")
 CONSOLE_DIR = os.environ.get("ZB_CONSOLE_DIR", "/var/lib/zenithboard/console")
 STATE_DIR = os.path.join(CONSOLE_DIR, "state")
 SPOOL_DIR = os.path.join(STATE_DIR, "spool")
 OUT_DIR = os.path.join(CONSOLE_DIR, "out")
+# 1.5.0: the watch list's page reads what the statistics and the reduced list already hold
+STATS_DIR = os.environ.get("ZENITHBOARD_STATS_DIR", "/var/lib/zenithboard/stats")
+WATCHLIST_FILE = os.environ.get("ZENITHBOARD_WATCHLIST") or "/var/lib/zenithboard/watchlist.tsv"
+WATCH = watchlist.Table(WATCHLIST_FILE)
+COUNTRY = None              # set by the wall's server: the country of an aircraft's address (its flag), no import loop
 BACKUP = os.path.join(OUT_DIR, "backup.tar.gz")          # 0.42.0: written by `backup make --console`, root's, wall-readable
 
 
@@ -775,6 +781,10 @@ class Console(object):
             return Reply(403, b"Open the console by the Pi's address (http://192.168.x.x:8080/console) or its local name.", "text/plain")
         if req.method == "GET" and req.path in ("/console", "/console/"):
             return Reply(200, None, file="console.html")
+        # 1.5.0: the watch list's page, under /console so that the session's cookie (Path=/console) goes with its
+        # questions; the page itself holds nothing, its data needs a session (api "watchlist" below)
+        if req.method == "GET" and req.path == "/console/watchlist":
+            return Reply(200, None, file="watchlist.html")
         if not req.path.startswith("/console/api/"):
             return Reply(404, b"not found", "text/plain")
         api = req.path[len("/console/api/"):]
@@ -877,6 +887,14 @@ class Console(object):
 
     # -- signed in
     def _get(self, req, api, sess):
+        if api == "watchlist":
+            # 1.5.0: for the owner's eyes only, never posted: which listed aircraft were heard, day by day
+            got = watchlist.passages(STATS_DIR, WATCH, req.q("group", "private"), country=COUNTRY)
+            got["on"] = str(req.cfg.get("WATCHLIST", "0")) == "1"
+            got["stats"] = str(req.cfg.get("STATS", "0")) == "1"
+            got["file"] = os.path.exists(WATCHLIST_FILE)
+            got["theme"] = str(req.cfg.get("THEME", "amber"))
+            return Reply(200, got)
         if api == "state":
             snap = _read_json(os.path.join(OUT_DIR, "state.json")) or {}
             shown = {k: str(req.cfg.get(k, d)) for k, d in SHOWN_KEYS.items()}

@@ -43,7 +43,8 @@ LANGS = ("fr", "de", "nl", "it", "es", "pt-BR", "pl", "fi", "et", "lv", "lt", "i
 PAGES = {
     "console": ["flightinfo/static/i18n.js", "flightinfo/static/console.html", "flightinfo/static/console.js",
                 "flightinfo/console_actions.py", "flightinfo/console.py"],
-    "stats": ["flightinfo/static/i18n.js", "flightinfo/static/stats.html", "flightinfo/static/stats.js", "flightinfo/server.py"],
+    "stats": ["flightinfo/static/i18n.js", "flightinfo/static/stats.html", "flightinfo/static/stats.js", "flightinfo/server.py",
+              "flightinfo/static/watchlist.html", "flightinfo/static/watchlist.js"],      # 1.5.0: the watch list's page
     "graphs": ["flightinfo/static/i18n.js", "tools/graphs1090-look/zenithboard.js"],
     "posts": ["flightinfo/social.py", "flightinfo/social_week.py", "flightinfo/social_card.py", "flightinfo/telegram.py"],
 }

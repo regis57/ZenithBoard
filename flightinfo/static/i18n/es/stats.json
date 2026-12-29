@@ -104,5 +104,48 @@
  "the last 24 hours": "las últimas 24 horas",
  "the last 7 days": "los últimos 7 días",
  "aircraft with a position, on average": "aeronaves con posición, de media",
- "distinct aircraft per day, a floor": "aeronaves distintas al día, como mínimo"
+ "distinct aircraft per day, a floor": "aeronaves distintas al día, como mínimo",
+ "ZenithBoard watch list": "Lista de vigilancia de ZenithBoard",
+ "Watch list": "Lista de vigilancia",
+ "Group": "Grupo",
+ "Private owners": "Particulares",
+ "Companies": "Empresas",
+ "States and armed forces": "Estados y fuerzas armadas",
+ "Rescue and public service": "Rescate y servicio público",
+ "Remarkable aircraft": "Aeronaves notables",
+ "This page is the console's: sign in to the console first, then open it again from there.": "Esta página es de la consola: inicie sesión primero en la consola y luego ábrala de nuevo desde allí.",
+ "The web console": "La consola web",
+ "The watch list is not on this Pi yet. It is downloaded, and kept up to date, once it is on:": "La lista de vigilancia aún no está en esta Pi. Se descarga, y se mantiene al día, una vez activada:",
+ "Or in the menu: 7 Options → 3 Bluesky → Words and rules → Watch list of remarkable aircraft.": "O en el menú: 7 Options → 3 Bluesky → Words and rules → Watch list of remarkable aircraft.",
+ "Statistics are off: this page reads the aircraft they keep, thirty days of them.": "Las estadísticas están desactivadas: esta página lee las aeronaves que guardan, treinta días.",
+ "Days heard": "Días oídos",
+ "Most heard": "La más oída",
+ "Last heard": "Última oída",
+ "Day by day": "Día a día",
+ "None of this group heard in the days kept.": "Ninguna aeronave de este grupo oída en los días guardados.",
+ "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft are those of plane-alert-db (ODbL 1.0); the operator is shown for states, rescue and remarkable aircraft only, never a company's or a private owner's name.": "Solo usted ve esta página: necesita la sesión de la consola y nada de ella se publica. Un día se ilumina cuando la aeronave se oyó en cualquier punto del alcance, con la hora en que se oyó por primera vez; no se guarda ninguna posición. Las aeronaves son las de plane-alert-db (ODbL 1.0); el operador solo se muestra para Estados, rescate y aeronaves notables, nunca el nombre de una empresa o de un particular.",
+ "heard in the days kept": "oídas en los días guardados",
+ "in {n} days": {
+  "one": "en {n} día",
+  "other": "en {n} días",
+  "many": "en {n} días"
+ },
+ "{n} days": {
+  "one": "{n} día",
+  "other": "{n} días",
+  "many": "{n} días"
+ },
+ "may carry its leaders": "puede llevar a sus dirigentes",
+ "Heard on {list}": "Oída el {list}",
+ "Signed out.": "Sesión cerrada.",
+ "No watch list yet.": "Aún no hay lista de vigilancia.",
+ "Statistics are off.": "Estadísticas desactivadas.",
+ "the last {n} days": {
+  "one": "el último día",
+  "other": "los últimos {n} días",
+  "many": "los últimos {n} días"
+ },
+ "the watch list is off for the posts": "la lista está desactivada para las publicaciones",
+ "Could not read the watch list.": "No se pudo leer la lista de vigilancia.",
+ "WATCH LIST": "LISTA DE VIGILANCIA"
 }

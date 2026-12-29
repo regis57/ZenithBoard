@@ -51,6 +51,19 @@ The list is [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db)'
 
 What it prints: the days read, the distinct listed aircraft heard and how many on a day (at the median and at most), the count by group, then by category, each with the number of days at least one of them was heard. `zenithboard stats watchlist "Other Air Forces"` lists that category's aircraft, the most often heard first, with the days and the last one. It is what the owner chooses the categories of the future rule from; nothing is posted or sent.
 
+### The watch list, day by day (1.5.0)
+
+Asked by the owner on 29 December 2026: a summary of the special private aircraft without scrolling back through Telegram, which he can open from the console, posted nowhere. Two ways, from the same thirty days:
+
+* **In the terminal**, by group, as the posts sort them (Social-sharing → *The watch list*): `zenithboard stats watchlist private`, or `company`, `state`, `rescue`, `remarkable`. Every category of the group, each aircraft with its address, registration, type, the days heard and the last one. The operator is printed for states, rescue and remarkable aircraft only: for a company's or a private aircraft the list's operator names people, and it is left out. A category's name, as before, still lists that category alone.
+* **In the web console**, *On this Pi → Watch list* (shown when the statistics are on) opens `/console/watchlist`, in this page's look: the five groups as buttons (private owners first), four boxes (the aircraft of the group heard, the days heard in all, the most heard, the last heard with its time), then one row per aircraft, its flag (from its address), callsign, type and, where it names no one, its operator, and under it a dot for each of the thirty days, lit when it was heard; a tap on a lit day gives the date, the time it was first heard and the callsign. It reads the statistics' `fleet-` day files and the reduced list `zenithboard watchlist on` keeps (`/var/lib/zenithboard/watchlist.tsv`), so the list must have been downloaded once; the watch list can be off for the posts and the page still works.
+
+**Only you.** The page is under `/console`, and its data (`/console/api/watchlist`) answers a signed-in console session only: signed out, the page says to sign in to the console; from outside the home network, the console's 403. No position, no list's label (*Joe Cool* and the others stay out), no owner's name. Nothing on it is posted to Bluesky or written to Telegram. In the 22 languages of `/stats`, right to left in Arabic with the days still running left to right as the charts do.
+
+![The watch list's page: private owners, thirty days](https://raw.githubusercontent.com/regis57/ZenithBoard/main/docs/images/watchlist-page.png)
+
+*Sample data, rendered in headless Chromium before it shipped; on a phone the rows fold under their name ([picture](https://raw.githubusercontent.com/regis57/ZenithBoard/main/docs/images/watchlist-page-phone.png)).*
+
 ## graphs1090: years of the decoder's graphs (optional)
 
 The `/stats` page keeps thirty days of what ZenithBoard measures. For the long view of the decoder itself — messages, range, signal and noise, aircraft, CPU, temperature, over days, months and years — there is [graphs1090](https://github.com/wiedehopf/graphs1090), by the author of readsb and tar1090. Off by default (0.32.0):
