@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex">
+  <title>ZenithBoard watch list</title>
+  <link rel="stylesheet" href="/static/stats.css">
+  <link rel="stylesheet" href="/static/i18n.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="brand">
+        <div id="logo" class="logo" role="img" aria-label="ZenithBoard"></div>
+        <div id="logo-sub" class="logo-sub" role="img" aria-label="Watch list"></div>
+      </div>
+      <div class="top-r"><div id="lang"></div></div>
+    </header>
+    <nav class="toggle wl-groups" id="groups" aria-label="Group" hidden>
+      <button type="button" data-group="private" data-t>Private owners</button>
+      <button type="button" data-group="company" data-t>Companies</button>
+      <button type="button" data-group="state" data-t>States and armed forces</button>
+      <button type="button" data-group="rescue" data-t>Rescue and public service</button>
+      <button type="button" data-group="remarkable" data-t>Remarkable aircraft</button>
+    </nav>
+    <p id="sub" class="sub" data-t>Loading&hellip;</p>
+
+    <section id="out" class="panel" hidden>
+      <p data-t>This page is the console's: sign in to the console first, then open it again from there.</p>
+      <p><a href="/console" data-t>The web console</a></p>
+    </section>
+    <section id="nolist" class="panel" hidden>
+      <p data-t>The watch list is not on this Pi yet. It is downloaded, and kept up to date, once it is on:</p>
+      <pre>sudo zenithboard watchlist on</pre>
+      <p data-t>Or in the menu: 7 Options → 3 Bluesky → Words and rules → Watch list of remarkable aircraft.</p>
+    </section>
+    <section id="nostats" class="panel" hidden>
+      <p data-t>Statistics are off: this page reads the aircraft they keep, thirty days of them.</p>
+      <pre>sudo zenithboard stats on</pre>
+    </section>
+
+    <section id="dash" hidden>
+      <div class="tiles">
+        <div class="tile"><div class="k" data-t>Aircraft</div><div class="v" id="t-aircraft">&ndash;</div><div class="d" id="t-aircraft-d">&nbsp;</div></div>
+        <div class="tile"><div class="k" data-t>Days heard</div><div class="v" id="t-passes">&ndash;</div><div class="d" id="t-passes-d">&nbsp;</div></div>
+        <div class="tile"><div class="k" data-t>Most heard</div><div class="v" id="t-most">&ndash;</div><div class="d" id="t-most-d">&nbsp;</div></div>
+        <div class="tile"><div class="k" data-t>Last heard</div><div class="v" id="t-last">&ndash;</div><div class="d" id="t-last-d">&nbsp;</div></div>
+      </div>
+      <div class="panel">
+        <h2 data-t>Day by day</h2>
+        <div id="wl-axis" class="wl-axis" aria-hidden="true"></div>
+        <ol id="wl" class="wl"></ol>
+        <p id="wl-empty" class="empty" hidden data-t>None of this group heard in the days kept.</p>
+      </div>
+      <p class="note" data-t>Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft are those of plane-alert-db (ODbL 1.0); the operator is shown for states, rescue and remarkable aircraft only, never a company's or a private owner's name.</p>
+      <p class="note"><a href="/console" data-t>The web console</a> &middot; <a href="/stats" data-t>Statistics</a> &middot; <code>zenithboard stats watchlist private</code></p>
+    </section>
+  </main>
+  <div class="tip" id="tip" hidden></div>
+  <script src="/static/font5x7.js"></script>
+  <script src="/static/i18n.js"></script>
+  <script src="/static/watchlist.js"></script>
+</body>
+</html>

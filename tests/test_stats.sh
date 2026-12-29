@@ -272,6 +272,18 @@ out=$(stats_watchlist "other air forces")
 check "watchlist CATEGORY: which aircraft, most days first"          'printf "%s\n" "$out" | grep -A1 "Other Air Forces: 2 aircraft heard" | grep -q "3b7541 *F-RAFA *French Air Force .* 2 day(s), last 2026-12-02"'
 out=$(stats_watchlist "Governments")
 check "watchlist CATEGORY not heard: said so"                         'printf "%s" "$out" | grep -q "No aircraft of the category \"Governments\" heard"'
+# 1.5.0: by group, as the posts sort them; the operator only where it names no one
+out=$(stats_watchlist state)
+check "watchlist GROUP: every category of the group, with its operator" 'printf "%s\n" "$out" | grep -q "The group \"state\": 2 aircraft heard, in 1 category$" && printf "%s\n" "$out" | grep -A2 "^Other Air Forces: 2" | grep -q "3b7541 *F-RAFA *Airbus A330 MRTT *French Air Force *2 day(s), last 2026-12-02"'
+out=$(stats_watchlist rescue)
+check "watchlist GROUP: police is rescue and public service"          'printf "%s\n" "$out" | grep -q "^Police Forces: 1" && printf "%s" "$out" | grep -q "Bundespolizei"'
+cat > "$t/pad2.csv" <<'L'
+$ICAO,$Registration,$Operator,$Type,$ICAO Type,#CMPG,$Tag 1,$#Tag 2,$#Tag 3,Category,$#Link
+3b7541,F-HJOE,Jean Exemple,Pilatus PC-12,PC12,Civ,,,,Joe Cool,https://x
+3c4b26,D-ABCD,Erika Muster,Cessna Citation,C25A,Civ,,,,Vanity Plate,https://x
+L
+out=$(ZB_WATCHLIST_FILE="$t/pad2.csv" stats_watchlist private)
+check "watchlist private: two categories, and no one named"            'printf "%s" "$out" | grep -q "2 aircraft heard, in 2 categories (no operator: it names people)" && printf "%s" "$out" | grep -q "F-HJOE" && ! printf "%s" "$out" | grep -q "Exemple\|Muster"'
 rm -f "$STATS_DIR"/seen-*
 out=$(stats_watchlist)
 check "watchlist: no day file yet, said so"                           'printf "%s" "$out" | grep -q "Nothing heard yet"'

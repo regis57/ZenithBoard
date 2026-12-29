@@ -1198,6 +1198,8 @@ window.ZBI18N.start({ part: "console" }, function () {
     group("pi", t("On this Pi"));
     list.push(page("wall", t("The wall"), (c.DISPLAY_MODE === "flap" ? t("Split-flap") : t("Dot matrix")) + ", " + word(c.THEME || "amber"), "/"));
     list.push(on(c.STATS) ? page("chart", t("Statistics"), t("24 h, 7 days, 30 days"), "/stats") : later("chart", t("Statistics"), t("Off · switch on in Receiver"), "receiver"));
+    // 1.5.0: the watch list's passages, for the owner's eyes only (the page needs this session); its link only here
+    if (on(c.STATS)) list.push(page("plane", t("Watch list"), t("The listed aircraft heard, day by day · only you"), "/console/watchlist"));
     if (f.map) list.push(page("map", t("Receiver map"), t("tar1090, on port 80"), "http://" + hh + "/tar1090/"));
     if (f.skyaware) list.push(page("map", t("SkyAware"), t("FlightAware's map"), "http://" + hh + "/skyaware/"));
     list.push(f.graphs === "on" ? page("graph", "graphs1090", t("The decoder's graphs, port 8542"), "http://" + hh + ":8542/" + langQ()) : later("graph", "graphs1090", t("Off · switch on in Receiver"), "receiver"));

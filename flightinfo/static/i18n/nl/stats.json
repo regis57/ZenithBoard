@@ -100,5 +100,45 @@
  "the last 24 hours": "de afgelopen 24 uur",
  "the last 7 days": "de afgelopen 7 dagen",
  "aircraft with a position, on average": "vliegtuigen met positie, gemiddeld",
- "distinct aircraft per day, a floor": "unieke vliegtuigen per dag, een ondergrens"
+ "distinct aircraft per day, a floor": "unieke vliegtuigen per dag, een ondergrens",
+ "ZenithBoard watch list": "ZenithBoard-volglijst",
+ "Watch list": "Volglijst",
+ "Group": "Groep",
+ "Private owners": "Particulieren",
+ "Companies": "Bedrijven",
+ "States and armed forces": "Staten en strijdkrachten",
+ "Rescue and public service": "Redding en openbare dienst",
+ "Remarkable aircraft": "Opmerkelijke vliegtuigen",
+ "This page is the console's: sign in to the console first, then open it again from there.": "Deze pagina hoort bij de console: meld u eerst aan bij de console en open haar daarna opnieuw vanuit de console.",
+ "The web console": "De webconsole",
+ "The watch list is not on this Pi yet. It is downloaded, and kept up to date, once it is on:": "De volglijst staat nog niet op deze Pi. Ze wordt gedownload, en bijgehouden, zodra ze aan staat:",
+ "Or in the menu: 7 Options → 3 Bluesky → Words and rules → Watch list of remarkable aircraft.": "Of in het menu: 7 Options → 3 Bluesky → Words and rules → Watch list of remarkable aircraft.",
+ "Statistics are off: this page reads the aircraft they keep, thirty days of them.": "De statistieken staan uit: deze pagina leest de vliegtuigen die zij bewaren, dertig dagen.",
+ "Days heard": "Dagen gehoord",
+ "Most heard": "Meest gehoord",
+ "Last heard": "Laatst gehoord",
+ "Day by day": "Dag na dag",
+ "None of this group heard in the days kept.": "Geen vliegtuig van deze groep gehoord in de bewaarde dagen.",
+ "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft are those of plane-alert-db (ODbL 1.0); the operator is shown for states, rescue and remarkable aircraft only, never a company's or a private owner's name.": "Alleen u ziet deze pagina: ze vraagt de sessie van de console, en niets erop wordt gepubliceerd. Een dag licht op wanneer het vliegtuig ergens binnen bereik werd gehoord, met het tijdstip waarop het voor het eerst werd gehoord; er wordt geen positie bewaard. De vliegtuigen zijn die van plane-alert-db (ODbL 1.0); de exploitant staat er alleen bij voor staten, redding en opmerkelijke vliegtuigen, nooit de naam van een bedrijf of een particulier.",
+ "heard in the days kept": "gehoord in de bewaarde dagen",
+ "in {n} days": {
+  "one": "in {n} dag",
+  "other": "in {n} dagen"
+ },
+ "{n} days": {
+  "one": "{n} dag",
+  "other": "{n} dagen"
+ },
+ "may carry its leaders": "vervoert misschien zijn leiders",
+ "Heard on {list}": "Gehoord op {list}",
+ "Signed out.": "Afgemeld.",
+ "No watch list yet.": "Nog geen volglijst.",
+ "Statistics are off.": "Statistieken uit.",
+ "the last {n} days": {
+  "one": "de laatste dag",
+  "other": "de laatste {n} dagen"
+ },
+ "the watch list is off for the posts": "de lijst staat uit voor de berichten",
+ "Could not read the watch list.": "De volglijst kon niet worden gelezen.",
+ "WATCH LIST": "VOLGLIJST"
 }

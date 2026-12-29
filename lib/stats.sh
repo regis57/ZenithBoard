@@ -379,15 +379,21 @@ stats_watchlist_file() {   # the list, downloaded again when it is older than a 
   fi
   [ -s "$f" ] && echo "$f"
 }
-stats_watchlist() {   # stats_watchlist [CATEGORY]: per category, how many listed aircraft were heard; with a name, which
+# 1.5.0 (the owner, 29 December 2026: "un bilan des avions privés spéciaux, ... c trop chiant de scroller dans mon
+# telegram"): with a group's name (private, company, state, rescue, remarkable) the aircraft of every category of that
+# group, as the posts sort them (flightinfo/watchlist.py). The operator is printed for states, rescue and remarkable
+# aircraft only: a company's or a private owner's operator names people, here as on the console's page.
+stats_watchlist() {   # stats_watchlist [CATEGORY|GROUP]: per category, how many listed aircraft were heard; with a name, which
   local days list
   ! stats_unreadable watchlist || return 1
   days=$(ls "$STATS_DIR"/seen-????-??-?? 2>/dev/null | wc -l)
   [ "$days" -gt 0 ] || { echo "Nothing heard yet. Statistics are $(stats_state); the first sample comes on the next quarter hour."; return 1; }
   list=$(stats_watchlist_file) || return 1
-  python3 - "$list" "$STATS_DIR" "${1:-}" <<'PY'
+  python3 - "$list" "$STATS_DIR" "${1:-}" "$ZB_HOME/flightinfo" <<'PY'
 import csv, glob, os, sys
 listfile, out, want = sys.argv[1], sys.argv[2], sys.argv[3].strip().lower()
+sys.path.insert(0, sys.argv[4])
+import watchlist
 # The list's columns, by their heading ($ICAO, $Registration, $Operator, $Type, $ICAO Type, #CMPG, ..., Category)
 with open(listfile, encoding="utf-8", newline="") as fh:
     rows = list(csv.reader(fh))
@@ -416,6 +422,28 @@ total = sum(1 for _ in listed)
 print("Watch list against what this antenna heard, anywhere in range: %d day(s), %s to %s" % (len(files), first, last))
 print("The list: plane-alert-db, %d aircraft (ODbL 1.0, github.com/sdr-enthusiasts/plane-alert-db)" % total)
 print()
+if want in watchlist.GROUPS:
+    named = want in watchlist.NAMED_GROUPS
+    by_cat = {}
+    for h in days:
+        a = listed[h]
+        if watchlist.group_of(a.get("category"), a.get("cmpg")) == want:
+            by_cat.setdefault(a.get("category") or "(none)", []).append(h)
+    n = sum(len(v) for v in by_cat.values())
+    print("The group \"%s\": %d aircraft heard, in %d categor%s%s" % (want, n, len(by_cat), "y" if len(by_cat) == 1 else "ies",
+          "" if named else " (no operator: it names people)"))
+    if not n:
+        print("  none of this group was heard in the days kept")
+    for c, hs in sorted(by_cat.items(), key=lambda x: (-len(x[1]), x[0])):
+        print()
+        print("%s: %d" % (c, len(hs)))
+        for h in sorted(hs, key=lambda h: (-len(days[h]), h)):
+            a = listed[h]
+            print("  %-8s %-10s %-24s %s%2d day(s), last %s" % (h, a.get("registration", "")[:10], a.get("type", "")[:24],
+                  ("%-34s " % a.get("operator", "")[:34]) if named else "", len(days[h]), max(days[h])))
+    print()
+    print("Day by day, with the time each was first heard: the web console, On this Pi -> Watch list (only for you).")
+    sys.exit(0)
 if want:
     hits = sorted((h for h in days if listed[h]["category"].lower() == want), key=lambda h: (-len(days[h]), h))
     if not hits:
@@ -452,6 +480,7 @@ if not cats:
     print("  none: no aircraft of the list was heard")
 print()
 print("Which ones: zenithboard stats watchlist \"CATEGORY\"   (for example \"Other Air Forces\")")
+print("By group, as the posts sort them: zenithboard stats watchlist private|company|state|rescue|remarkable")
 PY
 }
 

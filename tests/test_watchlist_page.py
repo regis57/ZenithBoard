@@ -1,0 +1,128 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""1.5.0: the watch list's page, for the console's session only (the owner, 29 December 2026)."""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "flightinfo"))
+sys.path.insert(0, os.path.dirname(__file__))
+import console          # noqa: E402
+import watchlist        # noqa: E402
+from test_console import TempDirs   # noqa: E402
+
+TSV = ("3b7541\tstate\t0\tFrench Air Force\n"
+       "4b1805\tstate\t1\tSwiss Government\n"
+       "a00001\tprivate\t0\t\n"
+       "a00002\tprivate\t0\t\n"
+       "c00001\tcompany\t0\t\n")
+
+
+def fleet(d, day, lines):
+    with open(os.path.join(d, "fleet-" + day), "w") as fh:
+        fh.write("".join("\t".join(x) + "\n" for x in lines))
+
+
+class PassagesTests(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.d)
+        self.tsv = os.path.join(self.d, "watchlist.tsv")
+        with open(self.tsv, "w") as fh:
+            fh.write(TSV)
+        self.stats = os.path.join(self.d, "stats")
+        os.makedirs(self.stats)
+        fleet(self.stats, "2026-12-26", [("a00001", "FHJOE", "4500", "PC12", "A1", "", "0912"),
+                                         ("3b7541", "CTM1024", "31000", "A332", "A5", "1", "1405"),
+                                         ("4ca123", "RYR1", "37000", "B738", "A3", "", "0700")])
+        fleet(self.stats, "2026-12-27", [("A00001", "", "5000", "", "", "", "1730"),
+                                         ("a00002", "DABCD", "39000", "C25A", "A2", "", "2210")])
+        fleet(self.stats, "2026-12-28", [("a00001", "FHJOE", "4000", "PC12", "A1", "", "0805"),
+                                         ("c00001", "NJE1", "41000", "C68A", "A2", "", "1200")])
+        self.table = watchlist.Table(self.tsv)
+
+    def get(self, group, **kw):
+        return watchlist.passages(self.stats, self.table, group, today="2026-12-28", **kw)
+
+    def test_private_day_by_day_the_most_heard_first(self):
+        got = self.get("private", country=lambda h: "FR" if h == "a00001" else None)
+        self.assertEqual(got["days"], ["2026-12-26", "2026-12-27", "2026-12-28"])
+        self.assertEqual([a["hex"] for a in got["aircraft"]], ["a00001", "a00002"])
+        joe = got["aircraft"][0]
+        self.assertEqual((joe["cc"], joe["type"], joe["callsigns"], joe["operator"]), ("FR", "PC12", ["FHJOE"], ""))
+        self.assertEqual(joe["seen"], {"2026-12-26": ["0912", "FHJOE"], "2026-12-27": ["1730", ""], "2026-12-28": ["0805", "FHJOE"]})
+        self.assertEqual(got["groups"], {"state": 1, "rescue": 0, "remarkable": 0, "company": 1, "private": 2})
+
+    def test_the_operator_only_where_it_names_no_one(self):
+        self.assertEqual(self.get("state")["aircraft"][0]["operator"], "French Air Force")
+        self.assertEqual(self.get("company")["aircraft"][0]["operator"], "")
+
+    def test_nothing_of_a_position_nor_of_the_lists_labels(self):
+        text = json.dumps(self.get("private"))
+        for word in ("lat", "lon", "Joe Cool", "Vanity", "4500", "5000"):
+            self.assertNotIn(word, text)
+
+    def test_an_unknown_group_is_private_and_the_days_are_bounded(self):
+        self.assertEqual(self.get("../etc")["group"], "private")
+        self.assertEqual(len(watchlist.passages(self.stats, self.table, "private", days=2, today="2026-12-28")["days"]), 2)
+        self.assertEqual(watchlist.passages(self.stats, self.table, "private", today="2026-12-27")["days"][-1], "2026-12-27",
+                         "a day after today is not read")
+
+    def test_no_statistics_and_no_list_say_nothing_heard(self):
+        got = watchlist.passages(os.path.join(self.d, "none"), watchlist.Table(os.path.join(self.d, "none.tsv")), "private")
+        self.assertEqual((got["days"], got["aircraft"], got["listed"]), ([], [], 0))
+
+
+class WatchlistPageTests(TempDirs):
+    CFG = {"CONSOLE": "1", "STATS": "1", "WATCHLIST": "1", "THEME": "green"}
+
+    def setUp(self):
+        super().setUp()
+        self.stats = os.path.join(self.root, "stats")
+        os.makedirs(self.stats)
+        fleet(self.stats, "2026-12-28", [("a00001", "FHJOE", "4000", "PC12", "A1", "", "0805")])
+        tsv = os.path.join(self.root, "watchlist.tsv")
+        with open(tsv, "w") as fh:
+            fh.write(TSV)
+        saved = {k: getattr(console, k) for k in ("STATS_DIR", "WATCHLIST_FILE", "WATCH")}
+        self.addCleanup(lambda: [setattr(console, k, v) for k, v in saved.items()])
+        console.STATS_DIR, console.WATCHLIST_FILE, console.WATCH = self.stats, tsv, watchlist.Table(tsv)
+        self.c = console.Console()
+        self.tok, _ = self.c.sessions.create("password", "Mac")
+
+    def req(self, path, cookie=None, client="192.168.1.20", query=None):
+        hd = {"Host": "192.168.1.196:8080", "User-Agent": "Mozilla/5.0 (Macintosh)"}
+        if cookie:
+            hd["Cookie"] = "zbc=" + cookie
+        return self.c.handle(console.Request("GET", path, query or {}, hd, client, b"", self.CFG))
+
+    def test_the_page_is_served_and_its_data_needs_a_session(self):
+        page = self.req("/console/watchlist")
+        self.assertEqual((page.code, page.file), (200, "watchlist.html"))
+        self.assertIn("Content-Security-Policy", page.headers)
+        self.assertEqual(self.req("/console/api/watchlist").code, 401, "signed out: nothing")
+        got = self.req("/console/api/watchlist", cookie=self.tok, query={"group": ["private"]})
+        self.assertEqual(got.code, 200)
+        self.assertEqual((got.body["group"], got.body["theme"], got.body["on"], got.body["file"]), ("private", "green", True, True))
+        self.assertEqual(got.body["aircraft"][0]["callsigns"], ["FHJOE"])
+
+    def test_outside_the_home_network_nothing_at_all(self):
+        self.assertEqual(self.req("/console/watchlist", client="8.8.8.8").code, 403)
+        self.assertEqual(self.req("/console/api/watchlist", cookie=self.tok, client="8.8.8.8").code, 403)
+
+    def test_the_console_links_it_and_the_page_holds_no_data(self):
+        here = os.path.join(os.path.dirname(__file__), "..", "flightinfo", "static")
+        def read(name):
+            with open(os.path.join(here, name), encoding="utf-8") as fh:
+                return fh.read()
+        self.assertIn('"/console/watchlist"', read("console.js"))
+        js = read("watchlist.js")
+        self.assertIn('fetch("/console/api/watchlist?group="', js)
+        self.assertIn('credentials: "same-origin"', js)
+        self.assertNotIn("innerHTML", js, "everything from the list goes in as text")
+
+
+if __name__ == "__main__":
+    unittest.main()

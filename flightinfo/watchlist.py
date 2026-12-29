@@ -152,6 +152,61 @@ class Table(object):
         return len(self.rows)
 
 
+# 1.5.0 (the owner, 29 December 2026: "un bilan des avions privés spéciaux ... que je peux ouvrir de la console, pas
+# de diffusion"): which listed aircraft this antenna heard, day by day, for the console's own page. The operator is
+# given for the states, rescue and the remarkable airframes only: a company's or a private aircraft's names people.
+NAMED_GROUPS = ("state", "rescue", "remarkable")
+PASSAGE_DAYS = 30
+
+
+def passages(stats_dir, table, group, days=PASSAGE_DAYS, today=None, country=None):
+    """{group, groups: {group: aircraft heard}, days: [YYYY-MM-DD...], aircraft: [...]} from the statistics' fleet-DAY
+    files (address, callsign, altitude, type, category, military flag, HHMM first seen) and the reduced list.
+    Each aircraft: {hex, cc, type, callsigns, operator, leaders, seen: {day: [HHMM, callsign]}}, the most often heard
+    first. Nothing of the list's own labels, and no position."""
+    if group not in GROUPS:
+        group = "private"
+    table._fresh()
+    rows = table.rows
+    day0 = today or time.strftime("%Y-%m-%d")
+    try:
+        names = sorted(n for n in os.listdir(stats_dir) if n.startswith("fleet-") and len(n) == 16 and n[6:] <= day0)
+    except OSError:
+        names = []
+    names = names[-max(1, min(int(days), 60)):]
+    heard, per_group = {}, dict((g, set()) for g in GROUPS)
+    for name in names:
+        day = name[6:]
+        try:
+            fh = open(os.path.join(stats_dir, name), encoding="utf-8")
+        except OSError:
+            continue
+        with fh:
+            for line in fh:
+                f = line.rstrip("\n").split("\t")
+                h = f[0].strip().lower() if f else ""
+                row = rows.get(h)
+                if not row:
+                    continue
+                per_group[row[0]].add(h)
+                if row[0] != group:
+                    continue
+                f = (f + [""] * 7)[:7]
+                a = heard.setdefault(h, {"hex": h, "cc": (country(h) if country else None) or None, "type": "",
+                                         "callsigns": [], "leaders": row[1],
+                                         "operator": row[2] if row[0] in NAMED_GROUPS else "", "seen": {}})
+                cs = f[1].strip().upper()[:8]
+                if f[3].strip() and not a["type"]:
+                    a["type"] = f[3].strip().upper()[:8]
+                if cs and cs not in a["callsigns"]:
+                    a["callsigns"].append(cs)
+                hhmm = f[6].strip() if f[6].strip().isdigit() and len(f[6].strip()) == 4 else ""
+                a["seen"][day] = [hhmm, cs]
+    out = sorted(heard.values(), key=lambda a: (-len(a["seen"]), -int(max(a["seen"]).replace("-", "")), a["hex"]))
+    return {"group": group, "groups": dict((g, len(s)) for g, s in per_group.items()), "days": [n[6:] for n in names],
+            "aircraft": out, "listed": len(rows)}
+
+
 def main(argv):
     if len(argv) == 3 and argv[0] == "build":
         print(build(argv[1], argv[2]))

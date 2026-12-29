@@ -100,5 +100,45 @@
  "the last 24 hours": "पिछले 24 घंटे",
  "the last 7 days": "पिछले 7 दिन",
  "aircraft with a position, on average": "स्थिति वाले विमान, औसतन",
- "distinct aircraft per day, a floor": "प्रतिदिन अलग-अलग विमान, न्यूनतम"
+ "distinct aircraft per day, a floor": "प्रतिदिन अलग-अलग विमान, न्यूनतम",
+ "ZenithBoard watch list": "ZenithBoard निगरानी सूची",
+ "Watch list": "निगरानी सूची",
+ "Group": "समूह",
+ "Private owners": "निजी मालिक",
+ "Companies": "कंपनियाँ",
+ "States and armed forces": "राज्य और सशस्त्र बल",
+ "Rescue and public service": "बचाव और सार्वजनिक सेवा",
+ "Remarkable aircraft": "उल्लेखनीय विमान",
+ "This page is the console's: sign in to the console first, then open it again from there.": "यह पृष्ठ कंसोल का है: पहले कंसोल में साइन इन करें, फिर वहीं से इसे दोबारा खोलें।",
+ "The web console": "वेब कंसोल",
+ "The watch list is not on this Pi yet. It is downloaded, and kept up to date, once it is on:": "निगरानी सूची अभी इस Pi पर नहीं है। इसे चालू करने पर यह डाउनलोड होती है और अद्यतन रखी जाती है:",
+ "Or in the menu: 7 Options → 3 Bluesky → Words and rules → Watch list of remarkable aircraft.": "या मेनू में: 7 Options → 3 Bluesky → Words and rules → Watch list of remarkable aircraft.",
+ "Statistics are off: this page reads the aircraft they keep, thirty days of them.": "आँकड़े बंद हैं: यह पृष्ठ उनके द्वारा रखे गए विमान पढ़ता है, तीस दिन के।",
+ "Days heard": "सुने गए दिन",
+ "Most heard": "सबसे अधिक सुना गया",
+ "Last heard": "अंतिम बार सुना गया",
+ "Day by day": "दिन-ब-दिन",
+ "None of this group heard in the days kept.": "रखे गए दिनों में इस समूह का कोई विमान नहीं सुना गया।",
+ "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was first heard; no position is kept. The aircraft are those of plane-alert-db (ODbL 1.0); the operator is shown for states, rescue and remarkable aircraft only, never a company's or a private owner's name.": "यह पृष्ठ केवल आप देखते हैं: इसके लिए कंसोल का सत्र चाहिए, और इस पर कुछ भी प्रकाशित नहीं होता। जिस दिन विमान सीमा में कहीं भी सुना गया, वह दिन जलता है, साथ में वह समय जब वह पहली बार सुना गया; कोई स्थिति नहीं रखी जाती। विमान plane-alert-db (ODbL 1.0) के हैं; संचालक केवल राज्यों, बचाव और उल्लेखनीय विमानों के लिए दिखाया जाता है, किसी कंपनी या निजी मालिक का नाम कभी नहीं।",
+ "heard in the days kept": "रखे गए दिनों में सुने गए",
+ "in {n} days": {
+  "one": "{n} दिन में",
+  "other": "{n} दिनों में"
+ },
+ "{n} days": {
+  "one": "{n} दिन",
+  "other": "{n} दिन"
+ },
+ "may carry its leaders": "शायद इसके नेताओं को ले जा रहा है",
+ "Heard on {list}": "{list} को सुना गया",
+ "Signed out.": "साइन आउट।",
+ "No watch list yet.": "अभी कोई निगरानी सूची नहीं।",
+ "Statistics are off.": "आँकड़े बंद हैं।",
+ "the last {n} days": {
+  "one": "पिछला {n} दिन",
+  "other": "पिछले {n} दिन"
+ },
+ "the watch list is off for the posts": "पोस्ट के लिए सूची बंद है",
+ "Could not read the watch list.": "निगरानी सूची पढ़ी नहीं जा सकी।",
+ "WATCH LIST": "WATCH LIST"
 }

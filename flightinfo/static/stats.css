@@ -146,3 +146,26 @@ html:lang(ar) :is(.sub, .toggle button, h2, .k, figcaption, .rec .k, .tile .v, .
 
 /* 0.99.24: the days added up, a line apart from what the big figure counts */
 #t-aircraft-sum { margin-top: 6px; }
+
+/* 1.5.0: the watch list's page (/console/watchlist), in this page's look: the groups as the period's buttons, wrapping
+   on a phone; one row per aircraft as the ranked lists, and under it a dot for each day kept, lit when it was heard */
+.wl-groups { flex-wrap: wrap; }
+.wl { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.wl-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 10px; align-items: center; font-size: 14px; }
+.wl-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.wl-row .name i { font-style: normal; color: var(--muted); font-size: 12px; margin-left: 8px; }
+.wl-row .n { font: 13px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wl-row .strip { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(var(--wl-days, 30), minmax(0, 1fr)); gap: 2px; margin-top: 5px; }
+.wl-row .strip span { height: 10px; border-radius: 2px; background: var(--off); }
+.wl-row .strip span.on { background: var(--on); cursor: default; }
+.wl-axis { display: flex; justify-content: space-between; margin: 0 0 8px 46px; font: 11px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
+.wl-axis:empty { display: none; }
+#wl-empty { color: var(--faint); font-size: 13px; margin: 0; }
+@media (max-width: 620px) {
+  .wl-row .name { white-space: normal; }
+  .wl-row .name i { display: block; margin-left: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wl-row .strip { grid-column: 1 / -1; }
+  .wl-axis { margin-left: 0; }
+}
+/* right to left: the days run left to right as /stats's charts do; the grey words keep their gap on the left (see above) */
+[dir="rtl"] .wl-row .strip, [dir="rtl"] .wl-axis { direction: ltr; }
