@@ -123,7 +123,7 @@
  "Most heard": "A mais ouvida",
  "Last heard": "Última ouvida",
  "Day by day": "Dia a dia",
- "None of this group heard in the days kept.": "Nenhuma aeronave deste grupo ouvida nos dias guardados.",
+ "None of this group heard in this period.": "Nenhuma aeronave deste grupo ouvida neste período.",
  "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "Uma linha por aeronave: a matrícula abre as fotos dela no Planespotters; os indicativos ficam listados abaixo, um por dia. Em Estados e forças armadas aparecem as aeronaves que o banco de dados do seu receptor marca como militares, mesmo que a lista não as contenha.",
  "In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.": "Em Jatos executivos, todos os jatos que sua antena ouviu, estejam ou não na lista; quando a lista não sabe quem o opera, o operador é o que o indicativo indica.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Só você vê esta página: ela exige a sessão do console, e nada nela é publicado. Um dia fica aceso quando a aeronave foi ouvida em qualquer ponto do alcance, com a hora em que foi ouvida pela última vez; nenhuma posição é guardada. As aeronaves e quem as opera são do plane-alert-db (ODbL 1.0); para particulares, empresas e aeronaves notáveis é quem a lista presume. Nada disso é publicado: as publicações no Bluesky e as mensagens no Telegram nunca nomeiam um particular.",
@@ -133,7 +133,11 @@
   "other": "{n} indicativos",
   "many": "{n} indicativos"
  },
- "heard in the days kept": "ouvidas nos dias guardados",
+ "the last {n} days": {
+  "one": "o último dia",
+  "other": "os últimos {n} dias",
+  "many": "os últimos {n} dias"
+ },
  "in {n} days": {
   "one": "em {n} dia",
   "other": "em {n} dias",
@@ -152,11 +156,6 @@
  "Signed out.": "Sessão encerrada.",
  "No watch list yet.": "Ainda não há lista de observação.",
  "Statistics are off.": "Estatísticas desligadas.",
- "the last {n} days": {
-  "one": "o último dia",
-  "other": "os últimos {n} dias",
-  "many": "os últimos {n} dias"
- },
  "the watch list is off for the posts": "a lista está desligada para as publicações",
  "Could not read the watch list.": "Não foi possível ler a lista de observação.",
  "WATCH LIST": "LISTA DE OBSERVACAO"

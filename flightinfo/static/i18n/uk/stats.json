@@ -112,7 +112,7 @@
  "Most heard": "Найчастіше",
  "Last heard": "Востаннє",
  "Day by day": "День за днем",
- "None of this group heard in the days kept.": "За збережені дні жодне повітряне судно цієї групи не почуто.",
+ "None of this group heard in this period.": "За цей період жодне повітряне судно цієї групи не почуто.",
  "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "Один рядок на повітряне судно: реєстрація відкриває його фото на Planespotters; позивні перелічено нижче, по одному на день. У групі «Держави та збройні сили» показано й судна, які база вашого приймача позначає військовими, навіть якщо їх немає у списку.",
  "In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.": "У групі «Бізнес-джети» — кожен джет, почутий вашою антеною, є він у списку чи ні; якщо список не знає, хто його експлуатує, вказано того, на кого вказує позивний.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Цю сторінку бачите лише ви: їй потрібна сесія консолі, і нічого з неї не публікується. День світиться, коли повітряне судно почули будь-де в зоні приймання, з часом, коли його чули востаннє; координати не зберігаються. Повітряні судна та їхні експлуатанти взято з plane-alert-db (ODbL 1.0); для приватних власників, компаній і визначних суден це той, кого припускає список. Ніщо з цього не публікується: дописи в Bluesky і повідомлення в Telegram ніколи не називають приватного власника.",
@@ -121,7 +121,7 @@
   "one": "Позивних: {n}",
   "other": "Позивних: {n}"
  },
- "heard in the days kept": "почуті за збережені дні",
+ "the last {n} days": "останні {n} дн.",
  "in {n} days": "за {n} дн.",
  "{n} days": "{n} дн.",
  "Show more ({n})": "Показати ще ({n})",
@@ -132,7 +132,6 @@
  "Signed out.": "Ви вийшли.",
  "No watch list yet.": "Списку спостереження ще немає.",
  "Statistics are off.": "Статистику вимкнено.",
- "the last {n} days": "останні {n} дн.",
  "the watch list is off for the posts": "список вимкнено для публікацій",
  "Could not read the watch list.": "Не вдалося прочитати список спостереження.",
  "WATCH LIST": "WATCH LIST"

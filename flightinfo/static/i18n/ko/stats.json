@@ -107,7 +107,7 @@
  "Most heard": "가장 많이 수신",
  "Last heard": "마지막 수신",
  "Day by day": "날짜별",
- "None of this group heard in the days kept.": "보관된 기간 동안 이 그룹의 항공기는 수신되지 않았습니다.",
+ "None of this group heard in this period.": "이 기간 동안 이 그룹의 항공기는 수신되지 않았습니다.",
  "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "항공기마다 한 줄입니다. 등록번호를 누르면 Planespotters에서 그 항공기의 사진이 열리고, 호출부호는 아래에 하루에 하나씩 표시됩니다. 국가와 군에는 수신기 데이터베이스가 군용으로 표시한 항공기가 목록에 없어도 표시됩니다.",
  "In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.": "비즈니스 제트기에는 목록에 있든 없든 안테나가 수신한 모든 제트기가 표시됩니다. 목록에 운항자가 없으면 호출부호가 가리키는 운항자입니다.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "이 페이지는 나만 볼 수 있습니다. 콘솔 세션이 필요하며 아무것도 게시되지 않습니다. 항공기가 범위 안 어디에서든 수신된 날이 켜지고, 마지막으로 수신한 시각이 함께 표시됩니다. 위치는 보관하지 않습니다. 항공기와 운항자는 plane-alert-db(ODbL 1.0)의 것입니다. 개인 소유, 기업, 주목할 항공기는 목록이 추정하는 대상입니다. 이 중 어떤 것도 게시되지 않습니다. Bluesky 게시물과 Telegram 메시지는 개인 소유자의 이름을 절대 밝히지 않습니다.",
@@ -116,7 +116,7 @@
   "one": "호출부호 {n}개",
   "other": "호출부호 {n}개"
  },
- "heard in the days kept": "보관 기간 동안 수신",
+ "the last {n} days": "최근 {n}일",
  "in {n} days": "{n}일 동안",
  "{n} days": "{n}일",
  "Show more ({n})": "더 보기 ({n})",
@@ -127,7 +127,6 @@
  "Signed out.": "로그아웃되었습니다.",
  "No watch list yet.": "아직 감시 목록이 없습니다.",
  "Statistics are off.": "통계 꺼짐.",
- "the last {n} days": "최근 {n}일",
  "the watch list is off for the posts": "게시용 목록 꺼짐",
  "Could not read the watch list.": "감시 목록을 읽을 수 없습니다.",
  "WATCH LIST": "WATCH LIST"

@@ -22,6 +22,7 @@ empty for a private owner). A category the list adds later and this table does n
 safest place for something not read yet.
 """
 import csv
+import datetime
 import os
 import re
 import sys
@@ -198,6 +199,7 @@ class Table(object):
 # remarkable aircraft it is who the list presumes flies it, and the page says "presumed".
 PRESUMED_GROUPS = ("private", "company", "remarkable")
 PASSAGE_DAYS = 30
+PASSAGE_RANGES = {"24h": 1, "7d": 7, "30d": PASSAGE_DAYS}      # 1.6.1: the page's toggle, as /stats's
 # 1.6.0 (the owner, 29 December 2026: "oui fais-le"): every business jet heard, on the list or not. A group of his page
 # and of the terminal only: not one of GROUPS, which the posts and the messages choose from.
 BIZJET = "bizjet"
@@ -227,26 +229,38 @@ def _jets(stats_dir, names, rows, is_jet):
 
 
 def passages(stats_dir, table, group, days=PASSAGE_DAYS, today=None, country=None, is_jet=None,
-             registrations=None, flown_by=None):
+             registrations=None, flown_by=None, rng=None, now=None):
     """{group, groups: {group: aircraft heard}, days: [YYYY-MM-DD...], aircraft: [...]} from the statistics' fleet-DAY
     files (address, callsign, altitude, type, category, military flag, HHMM last seen) and the reduced list.
     Each aircraft: {hex, reg, cc, type, callsigns, operator, presumed, leaders, listed, seen: {day: [HHMM, callsign]}},
     the most often heard first. Nothing of the list's own labels, and no position. 1.5.3: one entry per airframe, by its
     registration; and an aircraft the decoder's own database marks military that the list does not hold is with the
     states too (listed False): it was heard, and the page said nothing of it. 1.6.0, the group "bizjet": is_jet(type, category) says what one is,
-    registrations(addresses) and flown_by(callsign) name those the list does not hold; the wall's server gives all three."""
+    registrations(addresses) and flown_by(callsign) name those the list does not hold; the wall's server gives all three.
+    1.6.1 (the owner, 31 December 2026: "que le filtre 24/7/30 soit également applicable"): rng is 24h, 7d or 30d, counted
+    as /stats does: 7 and 30 calendar days ending today; 24 hours are today and what was last heard yesterday from this
+    time on, the last heard first. "kept" is how many days are on the card, whatever the period."""
     if group not in PAGE_GROUPS or (group == BIZJET and not is_jet):
         group = "private"
     table._fresh()
     rows = table.rows
-    day0 = today or time.strftime("%Y-%m-%d")
+    now = now or datetime.datetime.now()
+    day0 = today or now.strftime("%Y-%m-%d")
     try:
         names = sorted(n for n in os.listdir(stats_dir) if n.startswith("fleet-") and len(n) == 16 and n[6:] <= day0)
     except OSError:
         names = []
-    names = names[-max(1, min(int(days), 60)):]
+    kept, cut, yday = names[-max(1, min(int(days), 60)):], "", ""
+    names = kept
+    if rng is not None:
+        rng = rng if rng in PASSAGE_RANGES else "30d"
+        back = 1 if rng == "24h" else PASSAGE_RANGES[rng] - 1
+        first = (datetime.datetime.strptime(day0, "%Y-%m-%d") - datetime.timedelta(days=back)).strftime("%Y-%m-%d")
+        names = [n for n in kept if n[6:] >= first]
+        if rng == "24h":
+            cut, yday = now.strftime("%H%M"), first
     heard, per_group = {}, dict((g, set()) for g in GROUPS)
-    jets = _jets(stats_dir, names, rows, is_jet) if group == BIZJET else ()
+    jets = _jets(stats_dir, kept, rows, is_jet) if group == BIZJET else ()
     for name in names:
         day = name[6:]
         try:
@@ -257,6 +271,8 @@ def passages(stats_dir, table, group, days=PASSAGE_DAYS, today=None, country=Non
             for line in fh:
                 f = line.rstrip("\n").split("\t")
                 h = f[0].strip().lower() if f else ""
+                if day == yday and (len(f) < 7 or f[6].strip() < cut):
+                    continue
                 row = rows.get(h)
                 if not row and rows and len(f) > 5 and f[5].strip() == "1":
                     row = ("state", False, "", "")
@@ -287,7 +303,9 @@ def passages(stats_dir, table, group, days=PASSAGE_DAYS, today=None, country=Non
                 who = [w for w in (flown_by(s[1]) for s in a["seen"].values()) if w]
                 a["operator"] = max(sorted(set(who)), key=who.count) if who else ""
     out = sorted(heard.values(), key=lambda a: (-len(a["seen"]), -int(max(a["seen"]).replace("-", "")), a["hex"]))
-    return {"group": group, "groups": dict((g, len(s)) for g, s in per_group.items()), "days": [n[6:] for n in names],
+    if rng == "24h":
+        out.sort(key=lambda a: max((d, s[0]) for d, s in a["seen"].items()), reverse=True)
+    return {"group": group, "range": rng or "30d", "kept": len(kept), "groups": dict((g, len(s)) for g, s in per_group.items()), "days": [n[6:] for n in names],
             "aircraft": out, "listed": len(rows)}
 
 

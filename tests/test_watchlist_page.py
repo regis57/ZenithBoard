@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """1.5.0: the watch list's page, for the console's session only (the owner, 29 December 2026)."""
+import datetime
 import json
 import os
 import shutil
@@ -103,6 +104,28 @@ class PassagesTests(unittest.TestCase):
         self.assertEqual(len(watchlist.passages(self.stats, self.table, "private", days=2, today="2026-12-28")["days"]), 2)
         self.assertEqual(watchlist.passages(self.stats, self.table, "private", today="2026-12-27")["days"][-1], "2026-12-27",
                          "a day after today is not read")
+
+    def test_the_periods_of_the_statistics_page(self):
+        # 1.6.1 (the owner, 31 December 2026): 24 h, 7 and 30 days, counted as /stats counts them
+        fleet(self.stats, "2026-12-10", [("a00001", "FHJOE", "4500", "PC12", "A1", "", "0912")])
+        def ask(rng, group="private", at="2026-12-28 18:00", **kw):
+            now = datetime.datetime.strptime(at, "%Y-%m-%d %H:%M")
+            got = watchlist.passages(self.stats, self.table, group, now=now, rng=rng, **kw)
+            return got, [(a["hex"], len(a["seen"])) for a in got["aircraft"]]
+        got, who = ask("30d")
+        self.assertEqual((len(got["days"]), got["kept"], dict(who)["a00001"]), (4, 4, 4))
+        got, who = ask("7d")
+        self.assertEqual((got["range"], len(got["days"]), got["kept"], dict(who)["a00001"]), ("7d", 3, 4, 3))
+        got, who = ask("24h")                       # yesterday 17:30 is out, yesterday 22:10 in; the last heard first
+        self.assertEqual((got["days"], who), (["2026-12-27", "2026-12-28"], [("a00001", 1), ("a00002", 1)]))
+        self.assertEqual(ask("24h", at="2026-12-28 17:00")[1], [("a00001", 2), ("a00002", 1)])
+        self.assertEqual(ask("24h", at="2026-12-31 12:00")[1], [], "nothing in the day: empty, the days kept still said")
+        self.assertEqual(ask("24h", at="2026-12-31 12:00")[0]["kept"], 4)
+        self.assertEqual(ask("../x")[0]["range"], "30d")
+        fleet(self.stats, "2026-12-28", [("c00009", "XX1", "41000", "", "A2", "", "1200")])
+        fleet(self.stats, "2026-12-11", [("c00009", "XX1", "41000", "C68A", "A2", "", "1200")])
+        self.assertEqual(ask("24h", "bizjet", is_jet=lambda c, k: c == "C68A")[1], [("c00009", 1)],
+                         "a jet by the type of another day kept")
 
     def test_no_statistics_and_no_list_say_nothing_heard(self):
         got = watchlist.passages(os.path.join(self.d, "none"), watchlist.Table(os.path.join(self.d, "none.tsv")), "private")

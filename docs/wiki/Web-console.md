@@ -137,7 +137,7 @@ One section on screen at a time: a side bar on a computer, tabs at the bottom of
 | Reliability | Hardware and network watchdogs, logs kept after a restart, Wi-Fi hardening, daily security fixes, daily log clean-up; health, memory, logs |
 | System | Update ZenithBoard and the wall, update everything; the pages' language (0.47.0); Tailscale (0.46.0: connect, its sign-in link as a button, disconnect, the console over it, its addresses; removing it stays in the terminal); a backup to make, download and delete (0.42.0, without the networks' identities: [Backup and restore](Backup-and-restore#from-the-web-console)); network, Wi-Fi and domain name status; who is signed in, pairing a phone; the security check; turning the console off |
 
-**The watch list's page** (1.5.0, `/console/watchlist`, from *Overview → On this Pi → Watch list*, shown when the statistics are on): the aircraft of the watch list heard over thirty days, day by day, and since 1.6.0 every business jet, on the list or not. For the console's session only, never posted. What each group holds: [Statistics](Statistics#the-watch-list-day-by-day-150).
+**The watch list's page** (1.5.0, `/console/watchlist`, from *Overview → On this Pi → Watch list*, shown when the statistics are on): the aircraft of the watch list heard over thirty days, day by day, and since 1.6.0 every business jet, on the list or not; over 24 hours, 7 days or 30 days (1.6.1). For the console's session only, never posted. What each group holds: [Statistics](Statistics#the-watch-list-day-by-day-150).
 
 ![The watch list's page, Business jets, simulated data](https://raw.githubusercontent.com/regis57/ZenithBoard/main/docs/images/watchlist-page.png)
 
