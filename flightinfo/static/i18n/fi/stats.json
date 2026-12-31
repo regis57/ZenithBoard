@@ -107,7 +107,7 @@
  "Most heard": "Eniten kuultu",
  "Last heard": "Viimeksi kuultu",
  "Day by day": "Päivä päivältä",
- "None of this group heard in the days kept.": "Tämän ryhmän konetta ei kuultu säilytettyinä päivinä.",
+ "None of this group heard in this period.": "Tämän ryhmän konetta ei kuultu tällä jaksolla.",
  "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "Yksi rivi konetta kohden: rekisteritunnus avaa sen kuvat Planespottersissa; kutsutunnukset on lueteltu alla, yksi päivässä. Ryhmässä Valtiot ja asevoimat näkyvät myös koneet, jotka vastaanottimesi tietokanta merkitsee sotilaskoneiksi, vaikka niitä ei olisi listalla.",
  "In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.": "Ryhmässä Liikesuihkukoneet on jokainen antennisi kuulema liikesuihkukone, listalla tai ei; kun lista ei tiedä liikennöitsijää, se on kutsutunnuksen osoittama.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Vain sinä näet tämän sivun: se vaatii konsolin istunnon, eikä mitään siitä julkaista. Päivä syttyy, kun kone kuultiin missä tahansa kuuluvuusalueella, ja mukana on aika, jolloin se kuultiin viimeisen kerran; sijaintia ei säilytetä. Koneet ja niiden liikennöitsijät ovat plane-alert-db:n (ODbL 1.0); yksityisten omistajien, yritysten ja huomattavien koneiden kohdalla se on se, jonka lista olettaa. Mitään tästä ei koskaan julkaista: Bluesky-julkaisut ja Telegram-viestit eivät koskaan nimeä yksityistä omistajaa.",
@@ -116,7 +116,7 @@
   "one": "{n} kutsutunnusta",
   "other": "{n} kutsutunnusta"
  },
- "heard in the days kept": "kuultu säilytettyinä päivinä",
+ "the last {n} days": "viimeiset {n} päivää",
  "in {n} days": "{n} päivässä",
  "{n} days": "{n} pv",
  "Show more ({n})": "Näytä lisää ({n})",
@@ -127,7 +127,6 @@
  "Signed out.": "Kirjauduttu ulos.",
  "No watch list yet.": "Seurantalistaa ei vielä ole.",
  "Statistics are off.": "Tilastot pois päältä.",
- "the last {n} days": "viimeiset {n} päivää",
  "the watch list is off for the posts": "lista on pois päältä julkaisuilta",
  "Could not read the watch list.": "Seurantalistaa ei voitu lukea.",
  "WATCH LIST": "SEURANTALISTA"

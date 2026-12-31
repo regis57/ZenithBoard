@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.1 — 31 December 2026
+
+The owner: *pour la watchlist il faudra que le filtre 24/7/30 soit également applicable*.
+
+- **The watch list's page has `/stats`'s period**: 24 h, 7 days, 30 days, for every group, counted the same way. The group and the period stay in the address (`#company/7d`) and in the browser; 30 days at first, as before.
+- **Over 24 hours, the hour each aircraft was last heard, the latest first**: the statistics keep each day's last contact only, so no strip and no days counted there.
+- A group with nothing heard says *in this period*; that sentence in the 22 languages (without a native review), the buttons in `/stats`'s own words.
+- The pictures of the README and the wiki show the buttons (simulated data). Rendered at 1280 and 390 px, and in Arabic. Not yet run on the Pi.
+
+Update: `cd ~/ZenithBoard && sudo zenithboard update quick`.
+
 ## 1.6.0 — 29 December 2026
 
 The owner: *oui fais-le* (every business jet, not only the watch list's), and a picture of the page in the README and the wiki.

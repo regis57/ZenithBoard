@@ -107,7 +107,7 @@
  "Most heard": "Dažniausiai girdėtas",
  "Last heard": "Paskutinį kartą girdėtas",
  "Day by day": "Diena po dienos",
- "None of this group heard in the days kept.": "Saugotomis dienomis nė vienas šios grupės orlaivis neišgirstas.",
+ "None of this group heard in this period.": "Šiuo laikotarpiu nė vienas šios grupės orlaivis neišgirstas.",
  "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "Viena eilutė vienam orlaiviui: registracija atveria jo nuotraukas „Planespotters“ svetainėje; šaukiniai išvardyti žemiau, po vieną per dieną. Grupėje Valstybės ir ginkluotosios pajėgos rodomi ir orlaiviai, kuriuos jūsų imtuvo duomenų bazė žymi kariniais, net jei jų nėra sąraše.",
  "In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.": "Grupėje Verslo lėktuvai yra kiekvienas reaktyvinis verslo lėktuvas, kurį išgirdo jūsų antena, sąraše ar ne; kai sąrašas nežino naudotojo, nurodomas tas, kurį rodo šaukinys.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Šį puslapį matote tik jūs: jam reikia konsolės sesijos, ir niekas iš jo neskelbiama. Diena užsidega, kai orlaivis buvo išgirstas bet kur aprėpties zonoje, su laiku, kada jis išgirstas paskutinį kartą; jokia padėtis nesaugoma. Orlaiviai ir jų naudotojai yra iš plane-alert-db (ODbL 1.0); privatiems savininkams, įmonėms ir įdomiems orlaiviams tai yra tas, kurį sąrašas numano. Niekas iš to niekada neskelbiama: Bluesky įrašai ir Telegram žinutės niekada neįvardija privataus savininko.",
@@ -116,7 +116,7 @@
   "one": "Šaukinių: {n}",
   "other": "Šaukinių: {n}"
  },
- "heard in the days kept": "išgirsti saugotomis dienomis",
+ "the last {n} days": "paskutinės {n} d.",
  "in {n} days": "per {n} d.",
  "{n} days": "{n} d.",
  "Show more ({n})": "Rodyti daugiau ({n})",
@@ -127,7 +127,6 @@
  "Signed out.": "Atsijungta.",
  "No watch list yet.": "Stebėjimo sąrašo dar nėra.",
  "Statistics are off.": "Statistika išjungta.",
- "the last {n} days": "paskutinės {n} d.",
  "the watch list is off for the posts": "sąrašas išjungtas įrašams",
  "Could not read the watch list.": "Nepavyko perskaityti stebėjimo sąrašo.",
  "WATCH LIST": "STEBEJIMO SARASAS"

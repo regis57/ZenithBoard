@@ -16,7 +16,14 @@
         <div id="logo" class="logo" role="img" aria-label="ZenithBoard"></div>
         <div id="logo-sub" class="logo-sub" role="img" aria-label="Watch list"></div>
       </div>
-      <div class="top-r"><div id="lang"></div></div>
+      <div class="top-r">
+      <nav class="toggle" id="toggle" aria-label="Period" hidden>
+        <button type="button" data-range="24h" data-t>24 h</button>
+        <button type="button" data-range="7d" data-t>7 days</button>
+        <button type="button" data-range="30d" data-t>30 days</button>
+      </nav>
+      <div id="lang"></div>
+      </div>
     </header>
     <nav class="toggle wl-groups" id="groups" aria-label="Group" hidden>
       <button type="button" data-group="private" data-t>Private owners</button>
@@ -45,16 +52,16 @@
     <section id="dash" hidden>
       <div class="tiles">
         <div class="tile"><div class="k" data-t>Aircraft</div><div class="v" id="t-aircraft">&ndash;</div><div class="d" id="t-aircraft-d">&nbsp;</div></div>
-        <div class="tile"><div class="k" data-t>Days heard</div><div class="v" id="t-passes">&ndash;</div><div class="d" id="t-passes-d">&nbsp;</div></div>
-        <div class="tile"><div class="k" data-t>Most heard</div><div class="v" id="t-most">&ndash;</div><div class="d" id="t-most-d">&nbsp;</div></div>
+        <div class="tile" id="b-passes"><div class="k" data-t>Days heard</div><div class="v" id="t-passes">&ndash;</div><div class="d" id="t-passes-d">&nbsp;</div></div>
+        <div class="tile" id="b-most"><div class="k" data-t>Most heard</div><div class="v" id="t-most">&ndash;</div><div class="d" id="t-most-d">&nbsp;</div></div>
         <div class="tile"><div class="k" data-t>Last heard</div><div class="v" id="t-last">&ndash;</div><div class="d" id="t-last-d">&nbsp;</div></div>
       </div>
       <div class="panel">
-        <h2 data-t>Day by day</h2>
+        <h2 id="wl-title" data-t>Day by day</h2>
         <div id="wl-axis" class="wl-axis" aria-hidden="true"></div>
         <ol id="wl" class="wl"></ol>
         <button type="button" id="wl-more" class="wl-more" hidden></button>
-        <p id="wl-empty" class="empty" hidden data-t>None of this group heard in the days kept.</p>
+        <p id="wl-empty" class="empty" hidden data-t>None of this group heard in this period.</p>
       </div>
       <p class="note" data-t>One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.</p>
       <p class="note" data-t>In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.</p>

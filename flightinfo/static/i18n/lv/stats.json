@@ -107,7 +107,7 @@
  "Most heard": "Visbiežāk dzirdēts",
  "Last heard": "Pēdējoreiz dzirdēts",
  "Day by day": "Diena pa dienai",
- "None of this group heard in the days kept.": "Glabātajās dienās neviens šīs grupas gaisa kuģis nav dzirdēts.",
+ "None of this group heard in this period.": "Šajā periodā neviens šīs grupas gaisa kuģis nav dzirdēts.",
  "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "Viena rinda katram gaisa kuģim: reģistrācija atver tā fotoattēlus vietnē Planespotters; izsaukuma signāli uzskaitīti zemāk, viens dienā. Grupā Valstis un bruņotie spēki redzami arī gaisa kuģi, ko jūsu uztvērēja datubāze atzīmē kā militārus, pat ja to nav sarakstā.",
  "In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.": "Grupā Biznesa lidmašīnas ir katra reaktīvā biznesa lidmašīna, ko dzirdēja jūsu antena, sarakstā vai ne; ja saraksts nezina ekspluatantu, tas ir tas, uz ko norāda izsaukuma signāls.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Šo lapu redzat tikai jūs: tai vajag konsoles sesiju, un nekas no tās netiek publicēts. Diena iedegas, kad gaisa kuģis dzirdēts jebkur uztveršanas zonā, ar laiku, kad tas dzirdēts pēdējo reizi; neviena atrašanās vieta netiek glabāta. Gaisa kuģi un to ekspluatanti ir no plane-alert-db (ODbL 1.0); privātīpašniekiem, uzņēmumiem un ievērojamiem gaisa kuģiem tas ir tas, ko saraksts pieņem. Nekas no tā nekad netiek publicēts: Bluesky ieraksti un Telegram ziņas nekad nenosauc privātīpašnieku.",
@@ -116,7 +116,7 @@
   "one": "Izsaukuma signāli: {n}",
   "other": "Izsaukuma signāli: {n}"
  },
- "heard in the days kept": "dzirdēti glabātajās dienās",
+ "the last {n} days": "pēdējās {n} d.",
  "in {n} days": "{n} d. laikā",
  "{n} days": "{n} d.",
  "Show more ({n})": "Rādīt vairāk ({n})",
@@ -127,7 +127,6 @@
  "Signed out.": "Izrakstījies.",
  "No watch list yet.": "Novērošanas saraksta vēl nav.",
  "Statistics are off.": "Statistika izslēgta.",
- "the last {n} days": "pēdējās {n} d.",
  "the watch list is off for the posts": "saraksts ir izslēgts ierakstiem",
  "Could not read the watch list.": "Neizdevās nolasīt novērošanas sarakstu.",
  "WATCH LIST": "NOVEROSANAS SARAKSTS"

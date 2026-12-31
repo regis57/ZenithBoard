@@ -84,12 +84,19 @@ window.ZBI18N.start({ part: "stats" }, function () {
     d.appendChild(ul);
     return d;
   }
+  // 1.6.1: the period, in words; 7 and 30 days say how many are on the card
+  function period(d) { return d.range === "24h" ? t("the last 24 hours") : tn((d.days || []).length, "the last {n} day", "the last {n} days"); }
   function render(d) {
+    // 24 hours: the statistics keep each day's last contact only, so no strip and no days counted: the hour of that
+    // contact, the latest first
+    var hours = d.range === "24h";
+    $("b-passes").hidden = hours; $("b-most").hidden = hours; $("wl-axis").hidden = hours;
+    $("wl-title").textContent = hours ? t("Last heard") : t("Day by day");
     var list = $("wl"), axis = $("wl-axis"), days = d.days || [], n = days.length;
     var air = d.aircraft || [], passes = 0, last = null;
     air.forEach(function (a) { var k = Object.keys(a.seen); passes += k.length; k.forEach(function (x) { if (!last || x > last.d || (x === last.d && (a.seen[x][0] || "") > (last.t || ""))) last = { d: x, t: a.seen[x][0], a: a }; }); });
     $("t-aircraft").textContent = String(air.length);
-    $("t-aircraft-d").textContent = t("heard in the days kept");
+    $("t-aircraft-d").textContent = period(d);
     $("t-passes").textContent = String(passes);
     $("t-passes-d").textContent = tn(n, "in {n} day", "in {n} days");
     $("t-most").textContent = air.length ? title(air[0]) : "–";
@@ -125,6 +132,12 @@ window.ZBI18N.start({ part: "stats" }, function () {
       var calls = flights(a);
       if (calls) who.appendChild(calls);
       li.appendChild(who);
+      if (hours) {
+        var at = Object.keys(a.seen).sort().pop();
+        li.appendChild(node("span", "n", hhmm(a.seen[at][0]) || "–"));
+        list.appendChild(li);
+        return;
+      }
       li.appendChild(node("span", "n", tn(k, "{n} day", "{n} days")));
       var strip = node("span", "strip");
       strip.setAttribute("role", "img");
@@ -144,43 +157,59 @@ window.ZBI18N.start({ part: "stats" }, function () {
     }
     next();
   }
+  var RANGES = ["24h", "7d", "30d"];
+  function chosenRange() {             // #company/7d: the group, then the period
+    var r = (location.hash || "").split("/")[1];
+    if (RANGES.indexOf(r) >= 0) return r;
+    try { r = localStorage.getItem("zb-watchlist-range"); } catch (e) { r = null; }
+    return RANGES.indexOf(r) >= 0 ? r : "30d";
+  }
   function chosen() {
-    var g = (location.hash || "").slice(1);
+    var g = (location.hash || "").slice(1).split("/")[0];
     if (GROUPS.indexOf(g) >= 0) return g;
     try { g = localStorage.getItem("zb-watchlist-group"); } catch (e) { g = null; }
     return GROUPS.indexOf(g) >= 0 ? g : "private";
   }
   function show(id) { ["out", "nolist", "nostats", "dash"].forEach(function (x) { $(x).hidden = x !== id; }); }
-  var current = "";
-  function load(group) {
-    current = group;
-    Array.prototype.forEach.call(document.querySelectorAll("#groups button"), function (b) {
-      var on = b.getAttribute("data-group") === group;
+  var current = "", group = "", range = "";
+  function load(g, r) {
+    group = g; range = r;
+    var asked = current = g + "/" + r;
+    Array.prototype.forEach.call(document.querySelectorAll("#toggle button"), function (b) {
+      var on = b.getAttribute("data-range") === r;
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    fetch("/console/api/watchlist?group=" + encodeURIComponent(group), { cache: "no-store", credentials: "same-origin" }).then(function (r) {
+    Array.prototype.forEach.call(document.querySelectorAll("#groups button"), function (b) {
+      var on = b.getAttribute("data-group") === g;
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    fetch("/console/api/watchlist?group=" + encodeURIComponent(g) + "&range=" + r, { cache: "no-store", credentials: "same-origin" }).then(function (r) {
       if (r.status === 401 || r.status === 404) return { signedOut: true };
       return r.json();
     }).then(function (d) {
-      if (current !== group) return;       // another group was chosen meanwhile
-      if (d.signedOut) { $("sub").textContent = t("Signed out."); $("groups").hidden = true; show("out"); return; }
+      if (current !== asked) return;       // another group or period was chosen meanwhile
+      if (d.signedOut) { $("sub").textContent = t("Signed out."); $("groups").hidden = $("toggle").hidden = true; show("out"); return; }
       theme(d.theme);
       if (!d.file) { $("sub").textContent = t("No watch list yet."); show("nolist"); return; }
-      if (!d.stats && !(d.days || []).length) { $("sub").textContent = t("Statistics are off."); show("nostats"); return; }
-      $("groups").hidden = false;
+      if (!d.stats && !d.kept) { $("sub").textContent = t("Statistics are off."); show("nostats"); return; }
+      $("groups").hidden = $("toggle").hidden = false;
       var b = document.querySelector('#groups button[data-group="' + d.group + '"]');
-      $("sub").textContent = (b ? b.textContent : d.group) + " · " + tn((d.days || []).length, "the last {n} day", "the last {n} days") +
+      $("sub").textContent = (b ? b.textContent : d.group) + " · " + period(d) +
         (d.on ? "" : " · " + t("the watch list is off for the posts"));
       show("dash"); render(d);
     }).catch(function (e) { $("sub").textContent = t("Could not read the watch list."); if (window.console) console.error(e); });
   }
+  function choose(g, r) {
+    try { localStorage.setItem("zb-watchlist-group", g); localStorage.setItem("zb-watchlist-range", r); } catch (e) { /* private mode: the address keeps them */ }
+    var h = "#" + g + "/" + r;
+    if (history.replaceState) history.replaceState(null, "", h); else location.hash = h;
+    load(g, r);
+  }
   Array.prototype.forEach.call(document.querySelectorAll("#groups button"), function (b) {
-    b.addEventListener("click", function () {
-      var g = b.getAttribute("data-group");
-      try { localStorage.setItem("zb-watchlist-group", g); } catch (e) { /* private mode: the address keeps it */ }
-      if (history.replaceState) history.replaceState(null, "", "#" + g); else location.hash = g;
-      load(g);
-    });
+    b.addEventListener("click", function () { choose(b.getAttribute("data-group"), range); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#toggle button"), function (b) {
+    b.addEventListener("click", function () { choose(group, b.getAttribute("data-range")); });
   });
   dots($("logo"), "ZENITHBOARD", 10);
   var w = t("WATCH LIST"), wd = w.normalize ? w.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : w;
@@ -191,5 +220,5 @@ window.ZBI18N.start({ part: "stats" }, function () {
   var sv = $("logo-sub").querySelector("svg");
   if (sv && wd.length > 10) sv.style.width = "min(" + Math.round(17 * wd.length) + "px, 78vw)";
   var lp = $("lang"); if (lp) lp.appendChild(I.picker());
-  load(chosen());
+  load(chosen(), chosenRange());
 });

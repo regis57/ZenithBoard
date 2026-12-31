@@ -167,7 +167,7 @@ html:lang(ar) :is(.sub, .toggle button, h2, .k, figcaption, .rec .k, .tile .v, .
 .wl-row .strip span { height: 10px; border-radius: 2px; background: var(--off); }
 .wl-row .strip span.on { background: var(--on); cursor: default; }
 .wl-axis { display: flex; justify-content: space-between; margin: 0 0 8px 46px; font: 11px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
-.wl-axis:empty { display: none; }
+.wl-axis:empty, .wl-axis[hidden] { display: none; }
 .wl-more { margin-top: 14px; padding: 9px 14px; background: none; border: 1px solid var(--line, #333); border-radius: 4px; color: var(--on); font: 13px ui-monospace, Menlo, Consolas, monospace; cursor: pointer; }
 .wl-more[hidden] { display: none; }
 #wl-empty { color: var(--faint); font-size: 13px; margin: 0; }

@@ -107,7 +107,7 @@
  "Most heard": "最も多く受信",
  "Last heard": "最後の受信",
  "Day by day": "日ごと",
- "None of this group heard in the days kept.": "保存されている日数のあいだ、このグループの航空機は受信されていません。",
+ "None of this group heard in this period.": "この期間、このグループの航空機は受信されていません。",
  "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "1 機につき 1 行です。登録記号を押すと Planespotters でその機体の写真が開きます。コールサインは下に 1 日 1 件ずつ表示します。「国家と軍」では、受信機のデータベースが軍用とする航空機を、リストになくても表示します。",
  "In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.": "「ビジネスジェット」には、リストの有無にかかわらず、アンテナが受信したすべてのビジネスジェットを表示します。リストに運航者がない場合は、コールサインが示す運航者です。",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "このページを見られるのはあなただけです。コンソールのセッションが必要で、何も投稿されません。航空機が範囲内のどこかで受信された日が点灯し、最後に受信した時刻が付きます。位置は保存されません。航空機とその運航者は plane-alert-db (ODbL 1.0) のものです。個人所有、企業、注目の航空機では、リストが推定する相手です。これらは一切投稿されません。Bluesky の投稿と Telegram のメッセージが個人所有者の名前を出すことはありません。",
@@ -116,7 +116,7 @@
   "one": "コールサイン {n} 件",
   "other": "コールサイン {n} 件"
  },
- "heard in the days kept": "保存期間中に受信",
+ "the last {n} days": "直近 {n} 日",
  "in {n} days": "{n} 日間で",
  "{n} days": "{n} 日",
  "Show more ({n})": "さらに表示 ({n})",
@@ -127,7 +127,6 @@
  "Signed out.": "サインアウトしました。",
  "No watch list yet.": "ウォッチリストはまだありません。",
  "Statistics are off.": "統計はオフです。",
- "the last {n} days": "直近 {n} 日",
  "the watch list is off for the posts": "投稿用リストはオフ",
  "Could not read the watch list.": "ウォッチリストを読めませんでした。",
  "WATCH LIST": "WATCH LIST"

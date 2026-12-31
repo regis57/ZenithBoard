@@ -107,7 +107,7 @@
  "Most heard": "Enim kuuldud",
  "Last heard": "Viimati kuuldud",
  "Day by day": "Päev päeva järel",
- "None of this group heard in the days kept.": "Selle rühma ühtegi lennukit ei kuuldud hoitud päevadel.",
+ "None of this group heard in this period.": "Selle rühma ühtegi lennukit ei kuuldud sel perioodil.",
  "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "Üks rida lennuki kohta: registreerimistunnus avab selle fotod Planespottersis; kutsungid on loetletud all, üks päevas. Rühmas Riigid ja relvajõud näidatakse ka lennukeid, mille sinu vastuvõtja andmebaas märgib sõjaväelisteks, isegi kui neid nimekirjas pole.",
  "In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.": "Rühmas Ärilennukid on iga ärireaktiivlennuk, mida sinu antenn kuulis, nimekirjas või mitte; kui nimekiri käitajat ei tea, on käitaja see, kellele viitab kutsung.",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "Seda lehte näed ainult sina: see vajab konsooli seanssi ja sellelt ei avaldata midagi. Päev süttib, kui lennukit kuuldi kusagil levialas, koos ajaga, millal seda viimast korda kuuldi; asukohta ei hoita. Lennukid ja nende käitajad on pärit plane-alert-db-st (ODbL 1.0); eraomanike, ettevõtete ja tähelepanuväärsete lennukite puhul on see see, keda nimekiri oletab. Midagi sellest ei avaldata kunagi: Bluesky postitused ja Telegrami sõnumid ei nimeta kunagi eraomanikku.",
@@ -116,7 +116,7 @@
   "one": "{n} kutsungit",
   "other": "{n} kutsungit"
  },
- "heard in the days kept": "kuuldud hoitud päevadel",
+ "the last {n} days": "viimased {n} päeva",
  "in {n} days": "{n} päeva jooksul",
  "{n} days": "{n} p.",
  "Show more ({n})": "Näita rohkem ({n})",
@@ -127,7 +127,6 @@
  "Signed out.": "Välja logitud.",
  "No watch list yet.": "Jälgimisnimekirja veel pole.",
  "Statistics are off.": "Statistika väljas.",
- "the last {n} days": "viimased {n} päeva",
  "the watch list is off for the posts": "nimekiri on postituste jaoks väljas",
  "Could not read the watch list.": "Jälgimisnimekirja ei saanud lugeda.",
  "WATCH LIST": "JALGIMISNIMEKIRI"

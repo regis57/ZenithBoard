@@ -72,6 +72,8 @@ Asked by the owner on 29 December 2026: a summary of the special private aircraf
 
 It is a group of the page and the command only. It is not one of `WATCHLIST`'s groups, and the posts and the Telegram messages do not change.
 
+**The period (1.6.1).** *24 h · 7 days · 30 days*, as on `/stats` and counted the same way (asked by the owner on 31 December 2026: *que le filtre 24/7/30 soit également applicable*). It applies to every group; the group and the period are kept in the address (`/console/watchlist#company/7d`) and in the browser for the next visit, 30 days at first. Over 7 and 30 days, calendar days ending today. Over 24 hours, today and what was last heard yesterday from this time on: the statistics keep each day's **last** contact only, so there is no strip and no days counted, but the hour of that contact on each row, the latest first. An aircraft heard yesterday both before and after this time is there, by its last contact. The terminal's `stats watchlist` still reads all the days kept.
+
 **Only you.** The page is under `/console`, and its data (`/console/api/watchlist`) answers a signed-in console session only: signed out, the page says to sign in to the console; from outside the home network, the console's 403. No position, no list's label (*Joe Cool* and the others stay out). The presumed owners' names are on this page and in the terminal only: nothing on it is posted to Bluesky or written to Telegram. In the 22 languages of `/stats`, right to left in Arabic with the days still running left to right as the charts do.
 
 ![The watch list's page: business jets, thirty days](https://raw.githubusercontent.com/regis57/ZenithBoard/main/docs/images/watchlist-page.png)

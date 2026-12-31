@@ -890,7 +890,8 @@ class Console(object):
     def _get(self, req, api, sess):
         if api == "watchlist":
             # 1.5.0: for the owner's eyes only, never posted: which listed aircraft were heard, day by day
-            got = watchlist.passages(STATS_DIR, WATCH, req.q("group", "private"), country=COUNTRY, **JETS)
+            got = watchlist.passages(STATS_DIR, WATCH, req.q("group", "private"), country=COUNTRY,
+                                     rng=req.q("range", "30d"), **JETS)
             got["on"] = str(req.cfg.get("WATCHLIST", "0")) == "1"
             got["stats"] = str(req.cfg.get("STATS", "0")) == "1"
             got["file"] = os.path.exists(WATCHLIST_FILE)

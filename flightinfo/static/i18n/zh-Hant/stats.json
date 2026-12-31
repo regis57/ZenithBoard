@@ -107,7 +107,7 @@
  "Most heard": "收到最多",
  "Last heard": "最近收到",
  "Day by day": "按天",
- "None of this group heard in the days kept.": "在保存的天數內沒有收到此分組的飛機。",
+ "None of this group heard in this period.": "在此期間沒有收到此分組的飛機。",
  "One row per aircraft: its registration opens its photos on Planespotters; its callsigns are listed below, one a day. In States and armed forces, the aircraft your receiver's database marks military are shown even when the list does not hold them.": "每架飛機一行：點按註冊號可在 Planespotters 上開啟它的照片；呼號列在下方，每天一個。在「國家與武裝部隊」中，接收機資料庫標為軍用的飛機即使不在清單中也會顯示。",
  "In Business jets, every jet your antenna heard, on the list or not; when the list does not know who flies it, the operator is the one its callsign names.": "「公務機」包含你的天線收到的每一架公務機，無論是否在清單中；清單不知道營運者時，顯示其呼號所指的營運者。",
  "Only you see this page: it needs the console's session, and nothing on it is posted. A day is lit when the aircraft was heard anywhere in range, with the time it was last heard; no position is kept. The aircraft and who flies them are plane-alert-db's (ODbL 1.0); for private owners, companies and remarkable aircraft it is who the list presumes. None of it is ever posted: the Bluesky posts and the Telegram messages never name a private owner.": "只有你能看到此頁面：它需要主控台工作階段，頁面上的內容不會發布。飛機在接收範圍內任何位置被收到的那天會亮起，並附上最後收到的時間；不保存任何位置。飛機及其營運者來自 plane-alert-db（ODbL 1.0）；對於私人擁有、公司和值得關注的飛機，是清單推測的對象。這些內容都不會發布：Bluesky 貼文和 Telegram 訊息從不點名私人擁有者。",
@@ -116,7 +116,7 @@
   "one": "{n} 個呼號",
   "other": "{n} 個呼號"
  },
- "heard in the days kept": "在保存的天數內收到",
+ "the last {n} days": "最近 {n} 天",
  "in {n} days": "{n} 天內",
  "{n} days": "{n} 天",
  "Show more ({n})": "顯示更多（{n}）",
@@ -127,7 +127,6 @@
  "Signed out.": "已登出。",
  "No watch list yet.": "還沒有關注清單。",
  "Statistics are off.": "統計已關閉。",
- "the last {n} days": "最近 {n} 天",
  "the watch list is off for the posts": "發布用清單已關閉",
  "Could not read the watch list.": "無法讀取關注清單。",
  "WATCH LIST": "WATCH LIST"
